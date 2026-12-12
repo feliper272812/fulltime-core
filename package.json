@@ -1,0 +1,7 @@
+{
+  "name": "@fulltime/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Núcleo OOP compartilhado (FullTimeServer + FTDomBus) para FullTime ERP, Apps e Node",
+  "main": "core/FullTimeServer.js"
+}
