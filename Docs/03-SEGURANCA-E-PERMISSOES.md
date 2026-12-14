@@ -91,8 +91,23 @@ O departamento **`retaguarda`** atua como barreira unificada entre a operação 
 
 ## 3. Segurança de Sessão e Credenciais
 
+```mermaid
+flowchart LR
+    Login["POST /login<br/>(Usuário + Senha)"] --> Hash["password-utils.js<br/>(scrypt -> senha_hash)"]
+    Hash --> Sess["express-session<br/>(HttpOnly + SameSite=lax)"]
+    Sess --> Store[("MySQL Store<br/>(express_sessions)")]
+    Login -.->|Redact| Pino["Pino Logger<br/>(senha / cookie = [OCULTO])"]
+
+    style Login fill:#0d6efd,stroke:#0a58ca,color:#fff
+    style Hash fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
+    style Sess fill:#339933,stroke:#1b5e20,color:#fff
+    style Store fill:#00758F,stroke:#003b49,color:#fff
+    style Pino fill:#b45309,stroke:#78350f,color:#fff
+```
+
 * **Senhas:** Armazenadas exclusivamente como *hash* criptográfico (`senha_hash` via `scrypt` em `password-utils.js`), com migração automática e remoção da coluna legada `senha` na inicialização do banco.
 * **Sessão Persistente:** Gerenciada pelo `express-mysql-session` (`tabela express_sessions`) com cookies `HttpOnly`, `SameSite=lax` e segredo gerado automaticamente em `data/session-secret`.
 * **Sanitização de Logs:** Cabeçalhos `authorization`, `cookie` e o campo `req.body.senha` são automaticamente mascarados como `[OCULTO]` pelo Pino Logger.
+
 
 
