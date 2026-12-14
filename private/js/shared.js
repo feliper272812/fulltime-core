@@ -1,10 +1,15 @@
-/* =========================================================
+﻿/* =========================================================
    ARQUIVO: private/js/shared.js
    Configurações de banco (Pool MySQL), middlewares e helpers compartilhados (Backend)
    Autor: Felipe Rodrigues - FullTime Technology
 ========================================================= */
 
-const mysql = require('mysql2/promise');
+const path = require('path');
+const { createRequire } = require('module');
+
+function criarShared(rootDir) {
+  const projectRequire = createRequire(path.join(rootDir, 'package.json'));
+  const mysql = projectRequire('mysql2/promise');
 
 const dbConfig = {
   host: process.env.DB_HOST || '127.0.0.1',
@@ -230,35 +235,16 @@ function filtrarComContadores(registros, busca, rawCampos, defs) {
   return { itens: filtrados, camposSelecionados: sel, opcoesCamposBusca: opcoes };
 }
 
-module.exports = {
-  resolverCamposBusca,
-  filtrarComContadores,
-  ESTADOS,
-  dbConfig,
-  DB_NAME,
-  pool,
-  obterConexao,
-  exigirAutenticacao,
-  exigirPerfil,
-  idValido,
-  escaparCampoCSV,
-  textoCampo,
-  numeroCampo,
-  dataISO,
-  dataHoraParaMySQL,
-  dataHoraDoMySQL,
-  formatarDataBR,
-  formatarDataHoraBR,
-  formatarMoeda,
-  normalizarDocumento,
-  normalizarCPF: normalizarDocumento,
-  normalizarCNPJ: normalizarDocumento,
-  calcularDigitoCPF,
-  validarCPF,
-  calcularDigitoCNPJ,
-  validarCNPJ,
-  formatarDocumento,
-  formatarCPF: formatarDocumento,
-  formatarCNPJ: formatarDocumento
-};
+  return {
+    resolverCamposBusca, filtrarComContadores, ESTADOS, dbConfig, DB_NAME, pool, obterConexao,
+    exigirAutenticacao, exigirPerfil, idValido, escaparCampoCSV, textoCampo, numeroCampo,
+    dataISO, dataHoraParaMySQL, dataHoraDoMySQL, formatarDataBR, formatarDataHoraBR,
+    formatarMoeda, normalizarDocumento, normalizarCPF: normalizarDocumento, normalizarCNPJ: normalizarDocumento,
+    calcularDigitoCPF, validarCPF, calcularDigitoCNPJ, validarCNPJ,
+    formatarDocumento, formatarCPF: formatarDocumento, formatarCNPJ: formatarDocumento
+  };
+}
+
+module.exports = { criarShared };
+
 

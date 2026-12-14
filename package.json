@@ -1,7 +1,9 @@
-{
-  "name": "@fulltime/core",
+﻿{
+  "name": "fulltime-core",
   "version": "1.0.0",
-  "private": true,
-  "description": "Núcleo OOP compartilhado (FullTimeServer + FTDomBus) para FullTime ERP, Apps e Node",
-  "main": "core/FullTimeServer.js"
+  "description": "Núcleo OOP compartilhado do ecossistema FullTime (FullTimeServer, Middlewares, Schemas e FTDomBus)",
+  "main": "index.js",
+  "type": "commonjs",
+  "author": "Felipe Rodrigues - FullTime Technology",
+  "license": "AGPLv3"
 }

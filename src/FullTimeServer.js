@@ -1,0 +1,355 @@
+﻿/* =========================================================
+  ARQUIVO: fulltime-core/src/FullTimeServer.js
+  CLASSE BASE OOP PARA SERVIDORES DO ECOSSISTEMA FULLTIME
+  Autor: Felipe Rodrigues - FullTime Technology (2026)
+========================================================= */
+
+const path = require('path');
+const fs = require('fs');
+const { createRequire } = require('module');
+
+class FullTimeServer {
+  constructor(options = {}) {
+    this.appName = options.appName || 'FullTime Technology';
+    this.logPrefix = options.logPrefix || 'fulltime';
+    this.rootDir = options.rootDir || process.cwd();
+    this.coreDir = path.resolve(__dirname, '..');
+
+    const envPath = path.join(this.rootDir, '.env');
+    if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+      process.loadEnvFile(envPath);
+    }
+
+    this.projectRequire = createRequire(path.join(this.rootDir, 'package.json'));
+    this.express = this.projectRequire('express');
+    this.session = this.projectRequire('express-session');
+    this.mysql = this.projectRequire('mysql2/promise');
+    this.pino = this.projectRequire('pino');
+    this.pinoHttp = this.projectRequire('pino-http');
+    this.MySQLStore = this.projectRequire('express-mysql-session')(this.session);
+
+    this.port = Number(options.port || process.env.PORT || 3000);
+    this.host = options.host || process.env.HOST || '127.0.0.1';
+    if (!Number.isInteger(this.port) || this.port < 1 || this.port > 65535) {
+      throw new Error(`PORT inválida: ${this.port}`);
+    }
+
+    this.shared = require(path.join(this.rootDir, 'private/js/shared'));
+    this.passwordUtils = require(path.join(this.rootDir, 'private/js/password-utils'));
+    this.sessionSecretLoader = require(path.join(this.rootDir, 'private/js/session-secret'));
+    this.empresaConfig = require(path.join(this.rootDir, 'private/js/empresa-config'));
+    this.temasConfig = require(path.join(this.rootDir, 'private/js/temas-config'));
+    this.permissoesMiddleware = require(path.join(this.rootDir, 'middlewares/permissoesMiddleware'));
+
+    this.app = this.express();
+    this.logger = this._criarLogger();
+    this._registrarTratadoresGlobais();
+  }
+  _criarLogger() {
+    const logsDir = path.join(this.rootDir, 'logs');
+    if (!fs.existsSync(logsDir)) {
+      fs.mkdirSync(logsDir, { recursive: true });
+    }
+
+    let pinoPrettyDisponivel = false;
+    try {
+      this.projectRequire.resolve('pino-pretty');
+      pinoPrettyDisponivel = true;
+    } catch (_) {
+      pinoPrettyDisponivel = false;
+    }
+
+    const logFileBase = path.join(logsDir, `${this.logPrefix}-${this.port}`);
+    const loggerTargets = [
+      {
+        target: this.projectRequire.resolve('pino-roll'),
+        level: process.env.LOG_LEVEL || 'info',
+        options: {
+          file: logFileBase,
+          frequency: 'daily',
+          extension: '.log',
+          dateFormat: 'yyyy-MM-dd',
+          mkdir: true,
+          limit: { count: 7 }
+        }
+      }
+    ];
+
+    if (process.env.NODE_ENV !== 'production' && pinoPrettyDisponivel) {
+      loggerTargets.push({
+        target: this.projectRequire.resolve('pino-pretty'),
+        level: process.env.LOG_LEVEL || 'info',
+        options: {
+          colorize: true,
+          singleLine: true,
+          translateTime: 'SYS:dd/mm/yyyy HH:MM:ss',
+          ignore: 'pid,hostname,port,req,res,responseTime',
+          messageFormat: '[{port}] {msg}'
+        }
+      });
+    } else {
+      loggerTargets.push({
+        target: 'pino/file',
+        level: process.env.LOG_LEVEL || 'info',
+        options: { destination: 1 }
+      });
+    }
+
+    return this.pino({
+      level: process.env.LOG_LEVEL || 'info',
+      base: { port: this.port },
+      redact: {
+        paths: ['req.headers.authorization', 'req.headers.cookie', 'req.body.senha'],
+        censor: '[OCULTO]'
+      },
+      serializers: {
+        req: (req) => ({ method: req.method, url: req.url }),
+        res: (res) => ({ statusCode: res.statusCode })
+      },
+      transport: { targets: loggerTargets }
+    });
+  }
+
+  _configurarExpressBase() {
+    this.app.use(this.pinoHttp({
+      logger: this.logger,
+      autoLogging: {
+        ignore: (req) => /\.(css|js|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|map)$/i.test(req.url.split('?')[0])
+      },
+      customSuccessMessage: (req, res, responseTime) =>
+        `${req.method} ${req.url} -> ${res.statusCode} (${Math.round(responseTime)}ms)`,
+      customErrorMessage: (req, res, err) =>
+        `${req.method} ${req.url} -> ${res.statusCode} [ERRO: ${err.message}]`,
+      customProps: () => ({ port: this.port })
+    }));
+
+    this.app.set('view engine', 'ejs');
+    this.app.set('views', path.join(this.rootDir, 'views'));
+    this.app.set('trust proxy', 'loopback');
+
+    this.app.use(this.express.urlencoded({ extended: true, limit: '25mb' }));
+    this.app.use(this.express.json({ limit: '25mb' }));
+    this.app.use(this.express.static(path.join(this.rootDir, 'public')));
+    this.app.use('/imagens', this.express.static(path.join(this.rootDir, 'public', 'images')));
+    this.app.use('/core', this.express.static(path.join(this.coreDir, 'public')));
+  }
+  async _migrarSenhasUsuarios(conn) {
+    const { hashPassword, isPasswordHash } = this.passwordUtils;
+    const [colunas] = await conn.query('SHOW COLUMNS FROM usuarios');
+    const nomesColunas = colunas.map(c => c.Field);
+    const possuiSenhaLegada = nomesColunas.includes('senha');
+
+    if (!nomesColunas.includes('senha_hash')) {
+      await conn.query('ALTER TABLE usuarios ADD COLUMN senha_hash VARCHAR(255) NULL');
+    }
+
+    if (possuiSenhaLegada) {
+      const [usuarios] = await conn.query('SELECT id, senha, senha_hash FROM usuarios');
+      for (const usuario of usuarios) {
+        if (isPasswordHash(usuario.senha_hash)) continue;
+        if (usuario.senha === null || usuario.senha === undefined) {
+          throw new Error(`Não foi possível migrar a senha do usuário ${usuario.id}.`);
+        }
+        const senhaHash = await hashPassword(String(usuario.senha));
+        await conn.execute('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [senhaHash, usuario.id]);
+      }
+    }
+
+    const [usuariosMigrados] = await conn.query('SELECT id, senha_hash FROM usuarios');
+    const senhaInvalida = usuariosMigrados.find(u => !isPasswordHash(u.senha_hash));
+    if (senhaInvalida) {
+      throw new Error(`A senha do usuário ${senhaInvalida.id} não foi migrada corretamente.`);
+    }
+
+    if (possuiSenhaLegada) {
+      await conn.query('ALTER TABLE usuarios DROP COLUMN senha');
+    }
+    await conn.query('ALTER TABLE usuarios MODIFY COLUMN senha_hash VARCHAR(255) NOT NULL');
+  }
+
+  async _inicializarBancoBase() {
+    const { dbConfig, DB_NAME } = this.shared;
+    const { CREATE_TABLE_CLIENTES_SQL } = require(path.join(this.rootDir, 'private/js/clientes-schema'));
+    const { CREATE_TABLE_FORNECEDORES_SQL } = require(path.join(this.rootDir, 'private/js/fornecedores-schema'));
+    const { CREATE_TABLE_PRODUTOS_SQL } = require(path.join(this.rootDir, 'private/js/produtos-schema'));
+    const { CREATE_TABLE_ORCAMENTOS_SQL, CREATE_TABLE_ORCAMENTO_ITENS_SQL } = require(path.join(this.rootDir, 'private/js/orcamentos-schema'));
+    const { CREATE_TABLE_ORDENS_SERVICO_SQL } = require(path.join(this.rootDir, 'private/js/ordens-servico-schema'));
+
+    const conn = await this.mysql.createConnection(dbConfig);
+    try {
+      await conn.query(`CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`);
+      await conn.query(`USE \`${DB_NAME}\`;`);
+
+      await conn.query(`
+        CREATE TABLE IF NOT EXISTS usuarios (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          usuario VARCHAR(100) NOT NULL UNIQUE,
+          senha_hash VARCHAR(255) NOT NULL,
+          departamento VARCHAR(100) DEFAULT 'Geral',
+          imagem LONGTEXT NULL,
+          criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+      `);
+
+      await this._migrarSenhasUsuarios(conn);
+
+      const [colunasPerfil] = await conn.query("SHOW COLUMNS FROM usuarios LIKE 'perfil'");
+      if (colunasPerfil.length === 0) {
+        await conn.query("ALTER TABLE usuarios ADD COLUMN perfil ENUM('admin', 'gerente', 'operador', 'custom') NOT NULL DEFAULT 'operador' AFTER departamento");
+      }
+
+      await conn.query(`
+        CREATE TABLE IF NOT EXISTS usuario_permissoes (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          usuario_id INT NOT NULL,
+          departamento VARCHAR(50) NOT NULL,
+          pode_visualizar TINYINT(1) NOT NULL DEFAULT 1,
+          pode_criar TINYINT(1) NOT NULL DEFAULT 0,
+          pode_editar TINYINT(1) NOT NULL DEFAULT 0,
+          pode_excluir TINYINT(1) NOT NULL DEFAULT 0,
+          pode_exportar TINYINT(1) NOT NULL DEFAULT 0,
+          criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          CONSTRAINT fk_usuario_permissoes_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+          CONSTRAINT uq_usuario_departamento UNIQUE (usuario_id, departamento)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+      `);
+
+      const [admins] = await conn.query("SELECT COUNT(*) AS total FROM usuarios WHERE perfil = 'admin'");
+      if (admins.at(0) && Number(admins.at(0).total) === 0) {
+        await conn.query("UPDATE usuarios SET perfil = 'admin' ORDER BY id ASC LIMIT 1");
+      }
+
+      await conn.query(`
+        CREATE TABLE IF NOT EXISTS clientes_pf (
+          id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+          nome_completo VARCHAR(200) NOT NULL,
+          cpf CHAR(11) NOT NULL UNIQUE,
+          data_nascimento DATE NULL,
+          rg VARCHAR(30) NULL,
+          sexo VARCHAR(20) NULL,
+          telefone VARCHAR(30) NULL,
+          celular VARCHAR(30) NULL,
+          email VARCHAR(254) NULL,
+          cep VARCHAR(9) NULL,
+          rua VARCHAR(255) NULL,
+          numero VARCHAR(40) NULL,
+          bairro VARCHAR(150) NULL,
+          cidade VARCHAR(150) NULL,
+          estado CHAR(2) NULL,
+          observacoes TEXT NULL,
+          data_cadastro DATETIME(3) NOT NULL,
+          data_alteracao DATETIME(3) NOT NULL,
+          INDEX idx_clientes_pf_nome (nome_completo)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+      `);
+
+      await conn.query(CREATE_TABLE_CLIENTES_SQL);
+      await conn.query(CREATE_TABLE_FORNECEDORES_SQL);
+      await conn.query(CREATE_TABLE_PRODUTOS_SQL);
+      await conn.query(CREATE_TABLE_ORCAMENTOS_SQL);
+      await conn.query(CREATE_TABLE_ORCAMENTO_ITENS_SQL);
+      await conn.query(CREATE_TABLE_ORDENS_SERVICO_SQL);
+
+      await this.onInitDatabase(conn);
+    } finally {
+      await conn.end();
+    }
+  }
+  async _configurarSessaoELocals() {
+    const { dbConfig, DB_NAME, pool } = this.shared;
+    const { obterEmpresaAtiva } = this.empresaConfig;
+    const { obterTemasAtivos } = this.temasConfig;
+    const { carregarPermissoes } = this.permissoesMiddleware;
+
+    const sessionSecret = this.sessionSecretLoader.carregarSessionSecret(
+      path.join(this.rootDir, 'data', 'session-secret')
+    );
+    const sessionMaxAge = Number(process.env.SESSION_MAX_AGE_MS) || (1000 * 60 * 60 * 8);
+
+    const sessionStore = new this.MySQLStore({
+      ...dbConfig,
+      database: DB_NAME,
+      expiration: sessionMaxAge,
+      connectionLimit: 5,
+      schema: { tableName: 'express_sessions' }
+    });
+    await sessionStore.onReady();
+
+    this.app.use(this.session({
+      name: process.env.SESSION_NAME || 'fulltime.sid',
+      secret: process.env.SESSION_SECRET || sessionSecret,
+      store: sessionStore,
+      resave: process.env.SESSION_RESAVE === 'true',
+      saveUninitialized: process.env.SESSION_SAVE_UNINITIALIZED === 'true',
+      cookie: {
+        maxAge: sessionMaxAge,
+        httpOnly: process.env.COOKIE_HTTP_ONLY !== 'false',
+        sameSite: process.env.COOKIE_SAME_SITE || 'lax',
+        secure: (process.env.COOKIE_SECURE || process.env.SESSION_COOKIE_SECURE) === 'true'
+      }
+    }));
+
+    this.app.use(async (req, res, next) => {
+      try {
+        res.locals.usuarioLogado = req.session.usuario || null;
+        res.locals.empresa = await obterEmpresaAtiva(pool);
+        res.locals.temasSistema = await obterTemasAtivos(pool);
+        next();
+      } catch (err) {
+        next(err);
+      }
+    });
+
+    this.app.use(carregarPermissoes);
+  }
+
+  _registrarRotasComuns() {
+    this.app.use('/', require(path.join(this.rootDir, 'routes/index')));
+    this.app.use('/creditos', require(path.join(this.rootDir, 'routes/creditos')));
+    this.app.use('/usuarios', require(path.join(this.rootDir, 'routes/usuarios')));
+    this.app.use('/empresa', require(path.join(this.rootDir, 'routes/empresa')));
+    this.app.use('/api/ax', require(path.join(this.rootDir, 'routes/axRoutes')));
+    this.app.use('/api/search', require(path.join(this.rootDir, 'routes/smartSearchRoutes')));
+    const { exigirPermissao } = this.permissoesMiddleware;
+    this.app.get('/retaguarda', exigirPermissao('retaguarda', 'visualizar'), (req, res) => {
+      if (req.temPermissao('usuarios', 'visualizar')) return res.redirect('/usuarios');
+      if (req.temPermissao('empresa', 'visualizar')) return res.redirect('/empresa');
+      return res.redirect('/');
+    });
+  }
+
+  async onInitDatabase(_conn) {}
+  registerRoutes(_app) {}
+
+  async start() {
+    this._configurarExpressBase();
+    await this._inicializarBancoBase();
+    await this._configurarSessaoELocals();
+    this._registrarRotasComuns();
+    this.registerRoutes(this.app);
+
+    return new Promise((resolve) => {
+      this.server = this.app.listen(this.port, this.host, () => {
+        this.logger.info(`${this.appName} rodando em: http://${this.host}:${this.port}`);
+        this.logger.info(`Banco MySQL "${this.shared.DB_NAME}" conectado e pronto!`);
+        resolve(this.server);
+      });
+    });
+  }
+
+  _registrarTratadoresGlobais() {
+    process.on('uncaughtException', (err) => {
+      console.error('[FATAL] Exceção não tratada na instância:', err);
+      process.exit(1);
+    });
+
+    process.on('unhandledRejection', (reason) => {
+      console.error('[FATAL] Promise rejeitada sem tratamento:', reason);
+      process.exit(1);
+    });
+  }
+}
+
+module.exports = FullTimeServer;
+
