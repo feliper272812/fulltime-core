@@ -17,6 +17,13 @@ flowchart LR
     Nginx --> N3[Instância Node 3003<br/>FullTimeServer]
     Nginx --> N4[Instância Node 3004<br/>FullTimeServer]
     N1 & N2 & N3 & N4 -->|Pool & Sessões| MySQL[(MySQL 8<br/>fulltime_db + express_sessions)]
+
+    style Nginx fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
+    style N1 fill:#339933,stroke:#1b5e20,color:#fff
+    style N2 fill:#339933,stroke:#1b5e20,color:#fff
+    style N3 fill:#339933,stroke:#1b5e20,color:#fff
+    style N4 fill:#339933,stroke:#1b5e20,color:#fff
+    style MySQL fill:#00758F,stroke:#003b49,color:#fff,stroke-width:2px
 ```
 
 ### Pilares da Arquitetura
@@ -69,3 +76,4 @@ classDiagram
 ## 3. Resolução Dinâmica de Dependências (`createRequire`)
 
 Para evitar duplicação de `node_modules` entre `fulltime-core` e os projetos filhos (mantendo o ambiente portátil leve para pendrive e Termux), `FullTimeServer` e `criarShared` utilizam `Module.createRequire(path.join(rootDir, 'package.json'))`. Assim, o núcleo resolve `express`, `mysql2`, `pino` e `express-session` diretamente a partir do projeto que o instanciou.
+
