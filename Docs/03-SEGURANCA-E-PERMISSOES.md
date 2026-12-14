@@ -49,6 +49,38 @@ Cada departamento controla 5 ações independentes:
 
 ## 2. Isolamento do Módulo Retaguarda
 
+```mermaid
+flowchart LR
+    subgraph Front["Camada de Navegação (EJS)"]
+        Apps["fulltime-apps (nav-sistema.ejs)<br/>Link Retaguarda condicional"]
+        Erp["fulltime-ERP / node (navbar.ejs)<br/>Dropdown Retaguarda"]
+    end
+
+    subgraph Guard["Guarda Central (FullTimeServer)"]
+        Rota["GET /retaguarda<br/>exigirPermissao('retaguarda')"]
+    end
+
+    subgraph Modulos["Módulos Administrativos"]
+        U["Usuários & Permissões"]
+        E["Empresa"]
+        C["Créditos"]
+        Neg["HTTP 403 / Menu Oculto"]
+    end
+
+    Apps -->|temPermissao| Rota
+    Erp -->|temPermissao| Rota
+    Rota -->|Autorizado| U & E & C
+    Rota -->|Negado| Neg
+
+    style Apps fill:#0d6efd,stroke:#0a58ca,color:#fff
+    style Erp fill:#00758F,stroke:#003b49,color:#fff
+    style Rota fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
+    style U fill:#339933,stroke:#1b5e20,color:#fff
+    style E fill:#339933,stroke:#1b5e20,color:#fff
+    style C fill:#339933,stroke:#1b5e20,color:#fff
+    style Neg fill:#991b1b,stroke:#7f1d1d,color:#fff
+```
+
 O departamento **`retaguarda`** atua como barreira unificada entre a operação (PDV, Apps, consultas rápidas) e a gestão administrativa:
 
 * **No `fulltime-apps` (`nav-sistema.ejs`):** O link **Retaguarda** só é renderizado na barra superior quando `temPermissao('retaguarda', 'visualizar')` retorna verdadeiro.
@@ -62,4 +94,5 @@ O departamento **`retaguarda`** atua como barreira unificada entre a operação 
 * **Senhas:** Armazenadas exclusivamente como *hash* criptográfico (`senha_hash` via `scrypt` em `password-utils.js`), com migração automática e remoção da coluna legada `senha` na inicialização do banco.
 * **Sessão Persistente:** Gerenciada pelo `express-mysql-session` (`tabela express_sessions`) com cookies `HttpOnly`, `SameSite=lax` e segredo gerado automaticamente em `data/session-secret`.
 * **Sanitização de Logs:** Cabeçalhos `authorization`, `cookie` e o campo `req.body.senha` são automaticamente mascarados como `[OCULTO]` pelo Pino Logger.
+
 
