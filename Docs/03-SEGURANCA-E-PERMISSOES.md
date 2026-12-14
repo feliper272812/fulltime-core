@@ -16,6 +16,27 @@ O middleware central `criarPermissoesMiddleware(pool)` (`fulltime-core/middlewar
 | **`operador`** | Apenas `visualizar` e `exportar` | Bloqueado por padrão (liberável via `usuario_permissoes`) |
 | **`custom`** | Tudo bloqueado por padrão; 100% definido na matriz | Tudo bloqueado por padrão; 100% definido na matriz |
 
+### Fluxo Visual de Decisão RBAC e Isolamento Retaguarda
+
+```mermaid
+flowchart LR
+    Req["Requisição Autenticada<br/>(req.session.usuario)"] --> Mid["permissoesMiddleware.js<br/>(carregarPermissoes)"]
+    Mid --> Perf{"Perfil Base"}
+    Perf -->|admin| Admin["Acesso Total<br/>(Operacional + Retaguarda)"]
+    Perf -->|gerente / operador / custom| Matriz["Consulta Tabela<br/>usuario_permissoes"]
+    Matriz --> Op["Módulos Operacionais<br/>(Clientes, Produtos, OS, PDV, News)"]
+    Matriz --> Ret{"Permissão<br/>retaguarda?"}
+    Ret -->|Sim| RetOk["Menu Retaguarda Liberado<br/>(Usuários, Empresa, Créditos)"]
+    Ret -->|Não| RetNo["Menu Oculto + HTTP 403<br/>em /retaguarda"]
+
+    style Req fill:#00758F,stroke:#003b49,color:#fff
+    style Mid fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
+    style Admin fill:#147a4d,stroke:#0f5c3a,color:#fff
+    style Op fill:#0d6efd,stroke:#0a58ca,color:#fff
+    style RetOk fill:#339933,stroke:#1b5e20,color:#fff
+    style RetNo fill:#991b1b,stroke:#7f1d1d,color:#fff
+```
+
 ### Ações Granulares Avaliadas
 Cada departamento controla 5 ações independentes:
 * `visualizar` (`pode_visualizar`)
@@ -41,3 +62,4 @@ O departamento **`retaguarda`** atua como barreira unificada entre a operação 
 * **Senhas:** Armazenadas exclusivamente como *hash* criptográfico (`senha_hash` via `scrypt` em `password-utils.js`), com migração automática e remoção da coluna legada `senha` na inicialização do banco.
 * **Sessão Persistente:** Gerenciada pelo `express-mysql-session` (`tabela express_sessions`) com cookies `HttpOnly`, `SameSite=lax` e segredo gerado automaticamente em `data/session-secret`.
 * **Sanitização de Logs:** Cabeçalhos `authorization`, `cookie` e o campo `req.body.senha` são automaticamente mascarados como `[OCULTO]` pelo Pino Logger.
+
