@@ -36,7 +36,7 @@ Em vez de espalhar dezenas de chamadas `document.querySelector(...).addEventList
 
 ## 2. Compatibilidade Dinâmica com Temas Bootstrap 5.3
 
-![Pré-visualização de Temas do Ecossistema FullTime](./assets/temas-preview.svg)
+![Pré-visualização de Temas do Ecossistema FullTime](https://raw.githubusercontent.com/feliper272812/fulltime-core/main/Docs/assets/temas-preview.svg)
 
 O sistema suporta alternância dinâmica entre temas claros, escuros e variações Bootswatch mantendo os arquivos locais de Bootstrap 5.3 intactos.
 
@@ -44,5 +44,6 @@ O sistema suporta alternância dinâmica entre temas claros, escuros e variaçõ
 1. **Sem Cores Hexadecimais Chumbadas (Hardcoded):** Componentes de interface devem utilizar sempre tokens semânticos (`var(--bs-primary)`, `var(--bs-warning)`, `var(--bs-body-bg)`) para respeitar o tema ativo.
 2. **Preservação de Contraste em Badges de Status:** Em telas de cadastro (como Produtos), badges de estado utilizam classes reforçadas pelas variáveis raízes do tema (`var(--bs-primary)` para **Ativo** e `var(--bs-warning)` para **Inativo**), evitando que fundos translúcidos (`bg-opacity-25`) ou temas escuros ofusquem a leitura.
 3. **Isolamento de Layouts Editoriais (Constantino News):** Módulos com identidade visual própria (como o tema de papel creme impresso do jornal) isolam suas variáveis CSS em escopo próprio e protegem a barra de navegação (`nav.navbar`) e regras `@media print` sem interferir nos demais módulos.
+
 
 
