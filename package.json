@@ -1,9 +1,14 @@
-﻿{
-  "name": "fulltime-core",
-  "version": "1.0.0",
-  "description": "Núcleo OOP compartilhado do ecossistema FullTime (FullTimeServer, Middlewares, Schemas e FTDomBus)",
-  "main": "index.js",
-  "type": "commonjs",
-  "author": "Felipe Rodrigues - FullTime Technology",
-  "license": "AGPLv3"
+{
+    "name":  "fulltime-core",
+    "version":  "1.0.0",
+    "description":  "Núcleo OOP compartilhado do ecossistema FullTime (FullTimeServer, Middlewares, Schemas e FTDomBus)",
+    "main":  "index.js",
+    "type":  "commonjs",
+    "author":  "Felipe Rodrigues - FullTime Technology",
+    "license":  "AGPLv3",
+    "scripts":  {
+                    "audit:arch":  "node scripts/audit-arch.js",
+                    "test:smoke":  "node scripts/test-smoke.js",
+                    "novo:modulo":  "node scripts/novo-modulo.js"
+                }
 }
