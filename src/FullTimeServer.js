@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
   ARQUIVO: fulltime-core/src/FullTimeServer.js
   CLASSE BASE OOP PARA SERVIDORES DO ECOSSISTEMA FULLTIME
   Autor: Felipe Rodrigues - FullTime Technology (2026)
@@ -311,6 +311,8 @@ class FullTimeServer {
     this.app.use('/empresa', require(path.join(this.rootDir, 'routes/empresa')));
     this.app.use('/api/ax', require(path.join(this.rootDir, 'routes/axRoutes')));
     this.app.use('/api/search', require(path.join(this.rootDir, 'routes/smartSearchRoutes')));
+    const { criarGraphqlRouter } = require('../routes/graphqlRoutes');
+    this.app.use('/api/graphql', criarGraphqlRouter(this.express, this.shared.pool));
     const { exigirPermissao } = this.permissoesMiddleware;
     this.app.get('/retaguarda', exigirPermissao('retaguarda', 'visualizar'), (req, res) => {
       if (req.temPermissao('usuarios', 'visualizar')) return res.redirect('/usuarios');

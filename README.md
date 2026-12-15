@@ -1,4 +1,4 @@
-﻿# FullTime Core (`fulltime-core`)
+# FullTime Core (`fulltime-core`)
 
 Núcleo compartilhado Orientado a Objetos (OOP) do ecossistema **FullTime Technology**, responsável pela infraestrutura base de servidor, controle de acesso (RBAC), utilitários compartilhados e barramento central de eventos DOM.
 
@@ -20,6 +20,8 @@ Núcleo compartilhado Orientado a Objetos (OOP) do ecossistema **FullTime Techno
 * [03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda](./Docs/03-SEGURANCA-E-PERMISSOES.md)
 * [04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs](./Docs/04-ORQUESTRACAO-E-PARAMETRIZACAO.md)
 * [05 — Stack Tecnológica e Ecossistema Multiplataforma](./Docs/05-STACK-TECNOLOGICA-E-ECOSISTEMA.md)
+* [06 — Reanálise Arquitetural, Modelo OSI e Engenharia de Software](./Docs/06-REANALISE-ARQUITETURAL-E-ENGENHARIA.md)
+* [07 — API GraphQL Centralizada (Node.js + MySQL)](./Docs/07-API-GRAPHQL-MYSQL.md)
 
 ---
 
