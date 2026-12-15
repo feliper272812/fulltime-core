@@ -104,7 +104,7 @@ function criarGraphqlRouter(expressLib, pool) {
       });
       const json = await r.json();
       respEl.textContent = JSON.stringify(json, null, 2);
-    }
+    };
     const btnGql = document.getElementById('btnExecutarGql');
     if (btnGql) btnGql.onclick = executarGql;
   </script>
@@ -133,13 +133,22 @@ function criarGraphqlRouter(expressLib, pool) {
       for (const entidade of entidades) {
         const { campos, limit, id } = selecoes[entidade];
         const colunasSql = campos.map((c) => `\`${c}\``).join(', ');
+        const limiteSeguro = Number.isInteger(limit) ? limit : 20;
 
-        if (id !== null) {
-          const [rows] = await pool.query(`SELECT ${colunasSql} FROM \`${entidade}\` WHERE id = ? LIMIT 1`, [id]); // audit-ok: whitelist
-          data[entidade] = rows[0] || null;
-        } else {
-          const [rows] = await pool.query(`SELECT ${colunasSql} FROM \`${entidade}\` ORDER BY id DESC LIMIT ?`, [limit]); // audit-ok: whitelist
-          data[entidade] = rows;
+        try {
+          if (id !== null) {
+            const [rows] = await pool.query(`SELECT ${colunasSql} FROM \`${entidade}\` WHERE id = ? LIMIT 1`, [Number(id)]); // audit-ok: whitelist
+            data[entidade] = rows[0] || null;
+          } else {
+            const [rows] = await pool.query(`SELECT ${colunasSql} FROM \`${entidade}\` ORDER BY id DESC LIMIT ${limiteSeguro}`); // audit-ok: whitelist
+            data[entidade] = rows;
+          }
+        } catch (sqlErr) {
+          if (sqlErr && sqlErr.code === 'ER_NO_SUCH_TABLE') {
+            data[entidade] = id !== null ? null : [];
+          } else {
+            throw sqlErr;
+          }
         }
       }
 
