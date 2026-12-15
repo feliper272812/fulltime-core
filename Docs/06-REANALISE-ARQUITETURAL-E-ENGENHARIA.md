@@ -23,7 +23,7 @@ O ecossistema **FullTime Technology** separa responsabilidades de forma estrita 
 %%{init: {'flowchart': {'wrappingWidth': 1200, 'rankSpacing': 16}}}%%
 flowchart TD
     L7["7. APPLICATION — HTTP/1.1, WebSockets, WebRTC, GraphQL, REST/JSON & AX (llms.txt)"]
-    L6["6. PRESENTATION — UTF-8, JSON, EJS SSR, Hash scrypt & Sanitização Pino"]
+    L6["6. PRESENTATION — UTF-8, JSON, EJS Templates, Hash scrypt & Sanitização Pino"]
     L5["5. SESSION — express-session, MySQLStore (express_sessions) & Sticky IP"]
     L4["4. TRANSPORT — TCP (Nginx :8080, Node :3001-3004, MySQL :3306) & UDP (WebRTC)"]
     L3["3. NETWORK — IPv4/IPv6, Loopback 127.0.0.1 & Roteamento LAN/WAN"]
@@ -32,13 +32,13 @@ flowchart TD
 
     L7 <--> L6 <--> L5 <--> L4 <--> L3 <--> L2 <--> L1
 
-    style L7 fill:#000000,color:#ffffff,stroke:#333333,stroke-width:2px
-    style L6 fill:#cccccc,color:#111111,stroke:#999999,stroke-width:2px
-    style L5 fill:#55efc4,color:#111111,stroke:#00b894,stroke-width:2px
-    style L4 fill:#f39c12,color:#111111,stroke:#d68910,stroke-width:2px
-    style L3 fill:#0984e3,color:#ffffff,stroke:#0769b5,stroke-width:2px
-    style L2 fill:#fd79a8,color:#ffffff,stroke:#e84393,stroke-width:2px
-    style L1 fill:#55e635,color:#111111,stroke:#44bd32,stroke-width:2px
+    style L7 fill:#121212,color:#ffffff,stroke:#666666,stroke-width:2px
+    style L6 fill:#333333,color:#ffffff,stroke:#888888,stroke-width:2px
+    style L5 fill:#004d40,color:#ffffff,stroke:#00bfa5,stroke-width:2px
+    style L4 fill:#663c00,color:#ffffff,stroke:#ff9800,stroke-width:2px
+    style L3 fill:#013a63,color:#ffffff,stroke:#2196f3,stroke-width:2px
+    style L2 fill:#5c0029,color:#ffffff,stroke:#e91e63,stroke-width:2px
+    style L1 fill:#1b4332,color:#ffffff,stroke:#4caf50,stroke-width:2px
 ```
 
 ---
