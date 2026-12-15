@@ -20,24 +20,24 @@ O ecossistema **FullTime Technology** separa responsabilidades de forma estrita 
 ## 2. Mapeamento no Modelo OSI (7 Camadas)
 
 ```mermaid
-flowchart TB
-    L7["<b>Camada 7 — Aplicação:</b> HTTP/1.1, WebSockets, WebRTC, REST/JSON, AX (llms.txt)"]
-    L6["<b>Camada 6 — Apresentação:</b> UTF-8, JSON, EJS SSR, scrypt (Hash), Sanitização Pino"]
-    L5["<b>Camada 5 — Sessão:</b> express-session + MySQLStore (express_sessions) + Sticky IP (ip_hash)"]
-    L4["<b>Camada 4 — Transporte:</b> TCP Portas 8080 (NGINX), 3001..3064 (Node), 3306 (MySQL)"]
-    L3["<b>Camada 3 — Rede:</b> Loopback (127.0.0.1) + LAN IPv4 (Termux / Hosts Remotos)"]
-    L2["<b>Camada 2 — Enlace:</b> Ethernet / Wi-Fi Local (Frames IEEE 802.3 / 802.11)"]
-    L1["<b>Camada 1 — Física:</b> Storage Portável (USB/SSD), Host Windows, Linux MATE, Android"]
+flowchart TD
+    L7["<b>7. Application (Aplicação)</b><br/>HTTP/1.1, WebSockets, WebRTC, REST/JSON, GraphQL (/api/graphql) e AX (/llms.txt)"]
+    L6["<b>6. Presentation (Apresentação)</b><br/>UTF-8, JSON, EJS SSR, Hash scrypt, Sanitização de Logs (Pino) e Compressão"]
+    L5["<b>5. Session (Sessão)</b><br/>express-session + MySQLStore (express_sessions) + Sticky IP (ip_hash)"]
+    L4["<b>4. Transport (Transporte)</b><br/>TCP (Portas 80/443 Nginx e 3001–3004 Node.js) + UDP (WebRTC Media/Data)"]
+    L3["<b>3. Network (Rede)</b><br/>IPv4 / IPv6, Loopback (127.0.0.1), Roteamento LAN/WAN e Proxy Reverso"]
+    L2["<b>2. Data Link (Enlace)</b><br/>Ethernet (IEEE 802.3), Wi-Fi (IEEE 802.11) e Frames MAC Locais"]
+    L1["<b>1. Physical (Física)</b><br/>Servidor Windows/Linux (Debian), Smartphone Moto g06 (Termux), Cabos e Rádio Wi-Fi"]
 
-    L7 --> L6 --> L5 --> L4 --> L3 --> L2 --> L1
+    L7 --- L6 --- L5 --- L4 --- L3 --- L2 --- L1
 
-    style L7 fill:#0d6efd,stroke:#0a58ca,color:#fff
-    style L6 fill:#6f42c1,stroke:#3d1f7a,color:#fff
-    style L5 fill:#147a4d,stroke:#0f5c3a,color:#fff
-    style L4 fill:#339933,stroke:#1b5e20,color:#fff
-    style L3 fill:#00758F,stroke:#003b49,color:#fff
-    style L2 fill:#b45309,stroke:#78350f,color:#fff
-    style L1 fill:#1f2937,stroke:#4b5563,color:#fff
+    style L7 fill:#000000,color:#ffffff,stroke:#333333,stroke-width:2px
+    style L6 fill:#cccccc,color:#111111,stroke:#999999,stroke-width:2px
+    style L5 fill:#55efc4,color:#111111,stroke:#00b894,stroke-width:2px
+    style L4 fill:#f39c12,color:#111111,stroke:#d68910,stroke-width:2px
+    style L3 fill:#0984e3,color:#ffffff,stroke:#0769b5,stroke-width:2px
+    style L2 fill:#fd79a8,color:#ffffff,stroke:#e84393,stroke-width:2px
+    style L1 fill:#55e635,color:#111111,stroke:#44bd32,stroke-width:2px
 ```
 
 ---
