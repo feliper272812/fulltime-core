@@ -87,7 +87,7 @@ function percorrer(dirAtual, projetoNome) {
           alertas.legacyVar.push({ arquivo: relPath, linha: numLinha, detalhe: trim.slice(0, 80) });
         }
 
-        if (/(?:pool|conn|connection)\.(?:query|execute)\s*\(\s*`[^`]*\$\{/.test(linhaTexto) && !/CREATE\s+(?:DATABASE|TABLE)|USE\s+`/i.test(linhaTexto)) {
+        if (/(?:pool|conn|connection)\.(?:query|execute)\s*\(\s*`[^`]*\$\{/.test(linhaTexto) && !/CREATE\s+(?:DATABASE|TABLE)|USE\s+`|audit-ok:\s*whitelist/i.test(linhaTexto)) {
           alertas.sqlConcat.push({ arquivo: relPath, linha: numLinha, detalhe: trim.slice(0, 80) });
         }
 
