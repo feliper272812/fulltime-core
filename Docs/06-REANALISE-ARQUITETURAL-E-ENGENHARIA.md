@@ -20,16 +20,17 @@ O ecossistema **FullTime Technology** separa responsabilidades de forma estrita 
 ## 2. Mapeamento no Modelo OSI (7 Camadas)
 
 ```mermaid
+%%{init: {'flowchart': {'wrappingWidth': 1200, 'rankSpacing': 16}}}%%
 flowchart TD
-    L7["<b>7. Application (Aplicação)</b><br/>HTTP/1.1, WebSockets, WebRTC, REST/JSON, GraphQL (/api/graphql) e AX (/llms.txt)"]
-    L6["<b>6. Presentation (Apresentação)</b><br/>UTF-8, JSON, EJS SSR, Hash scrypt, Sanitização de Logs (Pino) e Compressão"]
-    L5["<b>5. Session (Sessão)</b><br/>express-session + MySQLStore (express_sessions) + Sticky IP (ip_hash)"]
-    L4["<b>4. Transport (Transporte)</b><br/>TCP (Portas 80/443 Nginx e 3001–3004 Node.js) + UDP (WebRTC Media/Data)"]
-    L3["<b>3. Network (Rede)</b><br/>IPv4 / IPv6, Loopback (127.0.0.1), Roteamento LAN/WAN e Proxy Reverso"]
-    L2["<b>2. Data Link (Enlace)</b><br/>Ethernet (IEEE 802.3), Wi-Fi (IEEE 802.11) e Frames MAC Locais"]
-    L1["<b>1. Physical (Física)</b><br/>Servidor Windows/Linux (Debian), Smartphone Moto g06 (Termux), Cabos e Rádio Wi-Fi"]
+    L7["7. APPLICATION — HTTP/1.1, WebSockets, WebRTC, GraphQL, REST/JSON & AX (llms.txt)"]
+    L6["6. PRESENTATION — UTF-8, JSON, EJS SSR, Hash scrypt & Sanitização Pino"]
+    L5["5. SESSION — express-session, MySQLStore (express_sessions) & Sticky IP"]
+    L4["4. TRANSPORT — TCP (Nginx :8080, Node :3001-3004, MySQL :3306) & UDP (WebRTC)"]
+    L3["3. NETWORK — IPv4/IPv6, Loopback 127.0.0.1 & Roteamento LAN/WAN"]
+    L2["2. DATA LINK — Ethernet (IEEE 802.3), Wi-Fi (IEEE 802.11) & Frames MAC"]
+    L1["1. PHYSICAL — Servidor PC (Windows/Debian), Moto g06 (Termux) & Mídia Física"]
 
-    L7 --- L6 --- L5 --- L4 --- L3 --- L2 --- L1
+    L7 <--> L6 <--> L5 <--> L4 <--> L3 <--> L2 <--> L1
 
     style L7 fill:#000000,color:#ffffff,stroke:#333333,stroke-width:2px
     style L6 fill:#cccccc,color:#111111,stroke:#999999,stroke-width:2px
