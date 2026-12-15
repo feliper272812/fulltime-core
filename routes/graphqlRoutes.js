@@ -138,7 +138,7 @@ function criarGraphqlRouter(expressLib, pool) {
           const [rows] = await pool.query(`SELECT ${colunasSql} FROM \`${entidade}\` WHERE id = ? LIMIT 1`, [id]); // audit-ok: whitelist
           data[entidade] = rows[0] || null;
         } else {
-          const [rows] = await pool.query(`SELECT \ FROM \`${entidade}\` ORDER BY id DESC LIMIT ?`, [limit]); // audit-ok: whitelist
+          const [rows] = await pool.query(`SELECT ${colunasSql} FROM \`${entidade}\` ORDER BY id DESC LIMIT ?`, [limit]); // audit-ok: whitelist
           data[entidade] = rows;
         }
       }
