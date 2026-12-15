@@ -1,4 +1,4 @@
-﻿# 04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs
+# 04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs
 
 **Projeto:** FullTime Core (`fulltime-core`)  
 **Autor:** Felipe Rodrigues — FullTime Technology (2026)
@@ -79,3 +79,15 @@ Para garantir convivência segura com outros servidores Node.js, Nginx ou MySQL 
 2. **Nginx:** Valida se o `ExecutablePath` pertence estritamente a `C:\Projetos\nginx\nginx.exe` utilizando `conf/nginx.conf` ou `conf/nginx-runtime.conf`.
 3. **MySQL Portátil:** Valida se o `ExecutablePath` corresponde exatamente a `C:\Projetos\mysql\bin\mysqld.exe` antes de solicitar desligamento gracioso via `mysqladmin shutdown`.
 
+
+---
+
+## 🛠️ Ferramentas CLI e Comandos Rápidos (Raiz e Core)
+
+* `.\iniciar_ambiente.bat` / `./iniciar_ambiente.sh` — Orquestrador unificado com menu interativo (`Node`, `ERP` ou `Apps`), modos `dev`/`novo` e controle de instâncias.
+* `.\parar_ambiente.bat` / `./parar_ambiente.sh` — Encerrador seletivo por sistema ou porta TCP (`3001..N`).
+* `.\sincronizar_pendrive.bat` — Espelha `C:\Projetos` ↔ `D:\dev` excluindo `node_modules`/`.git`/`logs` e valida bit a bit via **SHA-256** (`-Help`, `-CheckOnly`, `-Reverso`, `-Projeto <nome>`).
+* `.\auditar_ambiente.bat` — Audita a integridade dos arquivos `.vscode/mcp.json`, `.github/skills` e configurações do VS Code nos 4 projetos.
+* `npm --prefix fulltime-core run audit:arch` — Auditor arquitetural que verifica padrão `LF` em `.sh`, ES6+ (`const`/`let`), delegação `FTDomBus`, SQL parametrizado e UFs centralizadas.
+* `npm --prefix fulltime-core run test:smoke` — Smoke test automatizado pós-start (valida rotas públicas, bloqueios RBAC, `llms.txt` e `/api/graphql`).
+* `npm --prefix fulltime-core run novo:modulo <nome> [projeto]` — Gera o esqueleto inicial (`schema` MySQL + rota Express com RBAC) para novos cadastros.

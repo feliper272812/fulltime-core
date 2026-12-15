@@ -97,7 +97,7 @@ function percorrer(dirAtual, projetoNome) {
       }
 
       if (ext === '.js' || ext === '.ejs') {
-        if (relPath.endsWith('ft-dom-events.js')) return;
+        if (relPath.endsWith('ft-dom-events.js') || relPath.endsWith('audit-arch.js')) return;
         if (/document\.addEventListener\s*\(/.test(linhaTexto) || /\sonclick\s*=\s*["']/.test(linhaTexto)) {
           alertas.domListeners.push({ arquivo: relPath, linha: numLinha, detalhe: trim.slice(0, 80) });
         }
@@ -139,6 +139,17 @@ for (const item of resumo) {
 console.log(`\nTotal geral de apontamentos: ${totalAlertas}`);
 if (totalAlertas > 0 && !mostrarDetalhes) {
   console.log('Dica: rode com --detalhes para listar arquivo e linha exatos.');
+}
+
+if (args.includes('--ranking')) {
+  const porArquivo = {};
+  for (const oc of alertas.domListeners) {
+    porArquivo[oc.arquivo] = (porArquivo[oc.arquivo] || 0) + 1;
+  }
+  console.log('\n=== TOP ARQUIVOS COM LISTENERS / ONCLICK ===');
+  Object.entries(porArquivo).sort((a, b) => b[1] - a[1]).slice(0, 15).forEach(([arq, qtd]) => {
+    console.log(`${String(qtd).padStart(3)}  ${arq}`);
+  });
 }
 
 if (modoEstrito && totalAlertas > 0) {
