@@ -60,6 +60,7 @@ function percorrer(dirAtual, projetoNome) {
       continue;
     }
 
+    if (ent.name.endsWith('.min.js') || /^(bootstrap|mermaid|html5-qrcode|html-to-image|markdown-it)/i.test(ent.name)) continue;
     const ext = path.extname(ent.name).toLowerCase();
     if (!['.js', '.ejs', '.sh'].includes(ext)) continue;
 

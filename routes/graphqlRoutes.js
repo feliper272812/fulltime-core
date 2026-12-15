@@ -84,7 +84,7 @@ function criarGraphqlRouter(expressLib, pool) {
     uf
   }
 }</textarea>
-        <button class="btn btn-primary mt-3" onclick="executarGql()">▶ Executar Query</button>
+        <button id="btnExecutarGql" type="button" class="btn btn-primary mt-3">▶ Executar Query</button>
       </div>
       <div class="col-md-6">
         <label class="form-label">Resposta JSON</label>
@@ -93,7 +93,7 @@ function criarGraphqlRouter(expressLib, pool) {
     </div>
   </div>
   <script>
-    async function executarGql() {
+    const executarGql = async () => {
       const query = document.getElementById('gqlQuery').value;
       const respEl = document.getElementById('gqlResp');
       respEl.textContent = 'Consultando MySQL...';
@@ -105,6 +105,8 @@ function criarGraphqlRouter(expressLib, pool) {
       const json = await r.json();
       respEl.textContent = JSON.stringify(json, null, 2);
     }
+    const btnGql = document.getElementById('btnExecutarGql');
+    if (btnGql) btnGql.onclick = executarGql;
   </script>
 </body>
 </html>`);
