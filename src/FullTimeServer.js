@@ -20,7 +20,7 @@ class FullTimeServer {
       process.loadEnvFile(envPath);
     }
 
-    this.projectRequire = createthis._requireModulo("package.json");
+    this.projectRequire = createRequire(path.join(this.rootDir, 'package.json'));
     this.express = this.projectRequire('express');
     this.session = this.projectRequire('express-session');
     this.mysql = this.projectRequire('mysql2/promise');
