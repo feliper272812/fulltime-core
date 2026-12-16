@@ -80,8 +80,7 @@ flowchart LR
 ```
 ## 4. Matriz Arquitetural do Ecossistema (Grid 3x3 Horizontal)
 
-```
-mermaid
+```mermaid
 flowchart LR
     subgraph R1["1. Apresentação e Borda"]
         direction TB
