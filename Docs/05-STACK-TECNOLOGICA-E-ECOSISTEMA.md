@@ -78,50 +78,34 @@ flowchart LR
     style Lin fill:#339933,stroke:#1b5e20,color:#fff
     style And fill:#339933,stroke:#1b5e20,color:#fff
 ```
-
----
-
 ## 4. Matriz Arquitetural do Ecossistema (Grid 3x3)
 
 ```mermaid
-%%{init: {'themeVariables': {'fontSize': '11px'}, 'flowchart': {'nodeSpacing': 10, 'rankSpacing': 14, 'padding': 8}}}%%
 flowchart TB
-    subgraph R1[" "]
+    subgraph R1["Camada 1 — Apresentação e Borda"]
         direction LR
-        C1["<b>1. Interface & UI</b><br/>HTML5 + Bootstrap 5.3<br/>30 Temas Dinâmicos"]
-        C2["<b>2. Barramento DOM</b><br/>FTDomBus (window.FTDom)<br/>Mask / Confirm / Copy"]
-        C3["<b>3. Borda & Proxy</b><br/>NGINX (:8080)<br/>ip_hash + 503.html"]
+        C1["<b>1. Interface & UI</b><br/>HTML5 + Bootstrap 5.3<br/>30 Temas Dinâmicos"] --> C2["<b>2. Barramento DOM</b><br/>FTDomBus (window.FTDom)<br/>Mask / Confirm / Copy"] --> C3["<b>3. Borda & Proxy</b><br/>NGINX (:8080)<br/>ip_hash + 503.html"]
     end
-
-    subgraph R2[" "]
+    subgraph R2["Camada 2 — Núcleo e Aplicação"]
         direction LR
-        C4["<b>4. Núcleo OOP</b><br/>FullTimeServer (Base)<br/>Hooks + createRequire"]
-        C5["<b>5. Cluster Node.js</b><br/>Express 5 + EJS<br/>Instâncias 3001..N"]
-        C6["<b>6. Segurança & RBAC</b><br/>scrypt + HttpOnly<br/>Perfis + Retaguarda"]
+        C4["<b>4. Núcleo OOP</b><br/>FullTimeServer (Base)<br/>Hooks + createRequire"] --> C5["<b>5. Cluster Node.js</b><br/>Express 5 + EJS<br/>Instâncias 3001..N"] --> C6["<b>6. Segurança & RBAC</b><br/>scrypt + HttpOnly<br/>Perfis + Retaguarda"]
     end
-
-    subgraph R3[" "]
+    subgraph R3["Camada 3 — Dados, IA e Portabilidade"]
         direction LR
-        C7["<b>7. Banco & Sessões</b><br/>MySQL 8 / MariaDB<br/>Pool + express_sessions"]
-        C8["<b>8. Agent Experience</b><br/>public/llms.txt<br/>API /api/ax + Skills"]
-        C9["<b>9. Multiplataforma</b><br/>Windows Portável<br/>Linux MATE + Termux"]
+        C7["<b>7. Banco & Sessões</b><br/>MySQL 8 / MariaDB<br/>Pool + express_sessions"] --> C8["<b>8. Agent Experience</b><br/>public/llms.txt<br/>API /api/ax + Skills"] --> C9["<b>9. Multiplataforma</b><br/>Windows Portátil<br/>Linux MATE + Termux"]
     end
-
-    R1 ~~~ R2 ~~~ R3
-
-    linkStyle default stroke:transparent,stroke-width:0px
-    style R1 fill:transparent,stroke:transparent
-    style R2 fill:transparent,stroke:transparent
-    style R3 fill:transparent,stroke:transparent
-
+    C3 --> C4
+    C6 --> C7
+    linkStyle default stroke:#8b949e,stroke-width:2px
+    style R1 fill:transparent,stroke:#4b5563,stroke-dasharray: 4 4
+    style R2 fill:transparent,stroke:#4b5563,stroke-dasharray: 4 4
+    style R3 fill:transparent,stroke:#4b5563,stroke-dasharray: 4 4
     style C1 fill:#0d6efd,stroke:#0a58ca,color:#fff,stroke-width:2px
     style C2 fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
     style C3 fill:#147a4d,stroke:#0f5c3a,color:#fff,stroke-width:2px
-
     style C4 fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
     style C5 fill:#339933,stroke:#1b5e20,color:#fff,stroke-width:2px
     style C6 fill:#991b1b,stroke:#7f1d1d,color:#fff,stroke-width:2px
-
     style C7 fill:#00758F,stroke:#003b49,color:#fff,stroke-width:2px
     style C8 fill:#b45309,stroke:#78350f,color:#fff,stroke-width:2px
     style C9 fill:#1f2937,stroke:#4b5563,color:#fff,stroke-width:2px
