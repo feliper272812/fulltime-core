@@ -331,9 +331,7 @@ class FullTimeServer {
     this.app.use('/api/graphql', criarGraphqlRouter(this.express, this.shared.pool));
     const { exigirPermissao } = this.permissoesMiddleware;
     this.app.get('/retaguarda', exigirPermissao('retaguarda', 'visualizar'), (req, res) => {
-      if (req.temPermissao('usuarios', 'visualizar')) return res.redirect('/usuarios');
-      if (req.temPermissao('empresa', 'visualizar')) return res.redirect('/empresa');
-      return res.redirect('/');
+      return res.render('retaguarda/retaguarda', { rotaAtual: '/retaguarda' });
     });
   }
 
