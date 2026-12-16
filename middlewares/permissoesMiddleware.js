@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
  * ARQUIVO: fulltime-core/middlewares/permissoesMiddleware.js
  * MIDDLEWARE CENTRAL DE PERMISSÕES POR DEPARTAMENTO
  * Autor: Felipe Rodrigues - FullTime Technology (2026)
@@ -11,6 +11,7 @@ const DEPARTAMENTOS_SISTEMA = [
     'orcamentos',
     'ordens_servico',
     'financeiro',
+    'pdv',
     'retaguarda',
     'usuarios',
     'empresa',
