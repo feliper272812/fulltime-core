@@ -15,6 +15,7 @@ class FullTimeServer {
     this.rootDir = options.rootDir || process.cwd();
     this.coreDir = path.resolve(__dirname, '..');
 
+    const portExterno = (process.env.PORT || '').trim();
     const envPath = path.join(this.rootDir, '.env');
     if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
       process.loadEnvFile(envPath);
