@@ -32,7 +32,7 @@ const mostrarDetalhes = args.includes('--detalhes');
 const modoEstrito = args.includes('--estrito');
 
 const rootDir = path.resolve(__dirname, '..', '..');
-const todosProjetos = ['fulltime-core', 'fulltime-node', 'fulltime-ERP', 'fulltime-apps'];
+const todosProjetos = ['fulltime-core', 'fulltime-node', 'fulltime-ERP', 'fulltime-apps', 'fulltime-pdv'];
 const projetosAlvo = filtroProjeto ? [filtroProjeto] : todosProjetos;
 
 const IGNORAR_DIRS = new Set(['node_modules', '.git', 'logs', 'backup', '.tmp-backups', 'data']);
@@ -85,7 +85,7 @@ function percorrer(dirAtual, projetoNome) {
 
       if (ext === '.js') {
         if (projetoNome !== 'fulltime-core') {
-          const irmaos = ['fulltime-ERP', 'fulltime-apps', 'fulltime-node'].filter(p => p !== projetoNome);
+          const irmaos = ['fulltime-ERP', 'fulltime-apps', 'fulltime-node', 'fulltime-pdv'].filter(p => p !== projetoNome);
           for (const irmao of irmaos) {
             if (linhaTexto.includes(irmao)) {
               alertas.crossSatelite.push({ arquivo: relPath, linha: numLinha, detalhe: 'Acoplamento proibido com ' + irmao });
