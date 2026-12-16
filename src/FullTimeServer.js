@@ -28,7 +28,7 @@ class FullTimeServer {
     this.pinoHttp = this.projectRequire('pino-http');
     this.MySQLStore = this.projectRequire('express-mysql-session')(this.session);
 
-    this.port = Number(options.port || process.env.PORT || 3000);
+    this.port = Number(options.port || portExterno || process.env.PORT || 3001);
     this.host = options.host || process.env.HOST || '127.0.0.1';
     if (!Number.isInteger(this.port) || this.port < 1 || this.port > 65535) {
       throw new Error(`PORT inválida: ${this.port}`);
