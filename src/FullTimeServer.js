@@ -20,7 +20,7 @@ class FullTimeServer {
       process.loadEnvFile(envPath);
     }
 
-    this.projectRequire = createRequire(path.join(this.rootDir, 'package.json'));
+    this.projectRequire = createthis._requireModulo("package.json");
     this.express = this.projectRequire('express');
     this.session = this.projectRequire('express-session');
     this.mysql = this.projectRequire('mysql2/promise');
@@ -34,17 +34,31 @@ class FullTimeServer {
       throw new Error(`PORT inválida: ${this.port}`);
     }
 
-    this.shared = require(path.join(this.rootDir, 'private/js/shared'));
-    this.passwordUtils = require(path.join(this.rootDir, 'private/js/password-utils'));
-    this.sessionSecretLoader = require(path.join(this.rootDir, 'private/js/session-secret'));
-    this.empresaConfig = require(path.join(this.rootDir, 'private/js/empresa-config'));
-    this.temasConfig = require(path.join(this.rootDir, 'private/js/temas-config'));
-    this.permissoesMiddleware = require(path.join(this.rootDir, 'middlewares/permissoesMiddleware'));
+    this.shared = this._requireModulo("private/js/shared");
+    this.passwordUtils = this._requireModulo("private/js/password-utils");
+    this.sessionSecretLoader = this._requireModulo("private/js/session-secret");
+    this.empresaConfig = this._requireModulo("private/js/empresa-config");
+    this.temasConfig = this._requireModulo("private/js/temas-config");
+    this.permissoesMiddleware = this._requireModulo("middlewares/permissoesMiddleware");
 
     this.app = this.express();
     this.logger = this._criarLogger();
     this._registrarTratadoresGlobais();
   }
+  _requireModulo(relPath, opcional = false) {
+    const testar = [
+      path.join(this.rootDir, relPath),
+      path.join(this.rootDir, relPath + '.js'),
+      path.join(this.coreDir, relPath),
+      path.join(this.coreDir, relPath + '.js')
+    ];
+    for (const alvo of testar) {
+      if (fs.existsSync(alvo) && fs.statSync(alvo).isFile()) return require(alvo);
+    }
+    if (opcional) return null;
+    throw new Error('[FullTimeServer] Modulo obrigatorio nao encontrado: ' + relPath);
+  }
+
   _criarLogger() {
     const logsDir = path.join(this.rootDir, 'logs');
     if (!fs.existsSync(logsDir)) {
@@ -124,13 +138,14 @@ class FullTimeServer {
     }));
 
     this.app.set('view engine', 'ejs');
-    this.app.set('views', path.join(this.rootDir, 'views'));
+    const vDirs = [path.join(this.rootDir, 'views')]; if (this.rootDir !== this.coreDir) vDirs.push(path.join(this.coreDir, 'views')); this.app.set('views', vDirs);
     this.app.set('trust proxy', 'loopback');
 
     this.app.use(this.express.urlencoded({ extended: true, limit: '25mb' }));
     this.app.use(this.express.json({ limit: '25mb' }));
     this.app.use(this.express.static(path.join(this.rootDir, 'public')));
     this.app.use('/imagens', this.express.static(path.join(this.rootDir, 'public', 'images')));
+    if (this.rootDir !== this.coreDir) { this.app.use(this.express.static(path.join(this.coreDir, 'public'))); this.app.use('/imagens', this.express.static(path.join(this.coreDir, 'public', 'images'))); }
     this.app.use('/core', this.express.static(path.join(this.coreDir, 'public')));
   }
   async _migrarSenhasUsuarios(conn) {
@@ -169,11 +184,11 @@ class FullTimeServer {
 
   async _inicializarBancoBase() {
     const { dbConfig, DB_NAME } = this.shared;
-    const { CREATE_TABLE_CLIENTES_SQL } = require(path.join(this.rootDir, 'private/js/clientes-schema'));
-    const { CREATE_TABLE_FORNECEDORES_SQL } = require(path.join(this.rootDir, 'private/js/fornecedores-schema'));
-    const { CREATE_TABLE_PRODUTOS_SQL } = require(path.join(this.rootDir, 'private/js/produtos-schema'));
-    const { CREATE_TABLE_ORCAMENTOS_SQL, CREATE_TABLE_ORCAMENTO_ITENS_SQL } = require(path.join(this.rootDir, 'private/js/orcamentos-schema'));
-    const { CREATE_TABLE_ORDENS_SERVICO_SQL } = require(path.join(this.rootDir, 'private/js/ordens-servico-schema'));
+    const { CREATE_TABLE_CLIENTES_SQL } = this._requireModulo("private/js/clientes-schema");
+    const { CREATE_TABLE_FORNECEDORES_SQL } = this._requireModulo("private/js/fornecedores-schema");
+    const { CREATE_TABLE_PRODUTOS_SQL } = this._requireModulo("private/js/produtos-schema");
+    const { CREATE_TABLE_ORCAMENTOS_SQL, CREATE_TABLE_ORCAMENTO_ITENS_SQL } = this._requireModulo("private/js/orcamentos-schema");
+    const { CREATE_TABLE_ORDENS_SERVICO_SQL } = this._requireModulo("private/js/ordens-servico-schema");
 
     const conn = await this.mysql.createConnection(dbConfig);
     try {
@@ -305,12 +320,12 @@ class FullTimeServer {
   }
 
   _registrarRotasComuns() {
-    this.app.use('/', require(path.join(this.rootDir, 'routes/index')));
-    this.app.use('/creditos', require(path.join(this.rootDir, 'routes/creditos')));
-    this.app.use('/usuarios', require(path.join(this.rootDir, 'routes/usuarios')));
-    this.app.use('/empresa', require(path.join(this.rootDir, 'routes/empresa')));
-    this.app.use('/api/ax', require(path.join(this.rootDir, 'routes/axRoutes')));
-    this.app.use('/api/search', require(path.join(this.rootDir, 'routes/smartSearchRoutes')));
+    this.app.use('/', this._requireModulo("routes/index"));
+    this.app.use('/creditos', this._requireModulo("routes/creditos"));
+    this.app.use('/usuarios', this._requireModulo("routes/usuarios"));
+    this.app.use('/empresa', this._requireModulo("routes/empresa"));
+    this.app.use('/api/ax', this._requireModulo("routes/axRoutes"));
+    this.app.use('/api/search', this._requireModulo("routes/smartSearchRoutes"));
     const { criarGraphqlRouter } = require('../routes/graphqlRoutes');
     this.app.use('/api/graphql', criarGraphqlRouter(this.express, this.shared.pool));
     const { exigirPermissao } = this.permissoesMiddleware;

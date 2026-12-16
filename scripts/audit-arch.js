@@ -42,7 +42,8 @@ const alertas = {
   legacyVar: [],
   domListeners: [],
   sqlConcat: [],
-  ufsHardcoded: []
+  ufsHardcoded: [],
+  crossSatelite: []
 };
 
 let arquivosAnalisados = 0;
@@ -83,6 +84,14 @@ function percorrer(dirAtual, projetoNome) {
       if (trim.startsWith('//') || trim.startsWith('/*') || trim.startsWith('*')) return;
 
       if (ext === '.js') {
+        if (projetoNome !== 'fulltime-core') {
+          const irmaos = ['fulltime-ERP', 'fulltime-apps', 'fulltime-node'].filter(p => p !== projetoNome);
+          for (const irmao of irmaos) {
+            if (linhaTexto.includes(irmao)) {
+              alertas.crossSatelite.push({ arquivo: relPath, linha: numLinha, detalhe: 'Acoplamento proibido com ' + irmao });
+            }
+          }
+        }
         if (/\bvar\s+[a-zA-Z_$]/.test(linhaTexto)) {
           alertas.legacyVar.push({ arquivo: relPath, linha: numLinha, detalhe: trim.slice(0, 80) });
         }
@@ -116,7 +125,8 @@ const resumo = [
   { titulo: 'Declaracoes "var" legadas (usar const/let)', lista: alertas.legacyVar },
   { titulo: 'Listeners DOM soltos / onclick inline (migrar FTDomBus)', lista: alertas.domListeners },
   { titulo: 'Queries SQL com interpolacao (verificar placeholders ?)', lista: alertas.sqlConcat },
-  { titulo: 'Listas de UFs duplicadas fora do shared.js', lista: alertas.ufsHardcoded }
+  { titulo: 'Listas de UFs duplicadas fora do shared.js', lista: alertas.ufsHardcoded },
+  { titulo: 'Acoplamento cruzado entre satelites (Hub-and-Spoke)', lista: alertas.crossSatelite }
 ];
 
 let totalAlertas = 0;

@@ -1,9 +1,5 @@
-/* =========================================================
-   ARQUIVO: fulltime-core/index.js
-   Autor: Felipe Rodrigues - FullTime Technology (2026)
-   ========================================================= */
-const FullTimeServer = require('./src/FullTimeServer');
-
-module.exports = {
-  FullTimeServer
-};
+const FullTimeServer = require("./src/FullTimeServer");
+const permissoesMiddleware = require("./middlewares/permissoesMiddleware");
+const shared = require("./private/js/shared");
+const passwordUtils = require("./private/js/password-utils");
+module.exports = { FullTimeServer, permissoesMiddleware, shared, passwordUtils };

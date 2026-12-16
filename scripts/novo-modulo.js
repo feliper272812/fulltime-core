@@ -29,7 +29,7 @@ if (!fs.existsSync(schemaFile)) {
 }
 
 if (!fs.existsSync(routeFile)) {
-  fs.writeFileSync(routeFile, `// ARQUIVO: ${projeto}/routes/${modulo}.js\n// Autor: Felipe Rodrigues - FullTime Technology (2026)\nconst express = require('express');\nconst router = express.Router();\nconst { pool } = require('../private/js/shared');\nconst { exigirPermissao } = require('../middlewares/permissoesMiddleware');\n\nrouter.get('/api/${modulo}', exigirPermissao('${modulo}', 'visualizar'), async (req, res) => {\n  const [rows] = await pool.query('SELECT id, nome, ativo FROM ${modulo} ORDER BY id DESC');\n  res.json(rows);\n});\n\nmodule.exports = router;\n`, 'utf8');
+  fs.writeFileSync(routeFile, `// ARQUIVO: ${projeto}/routes/${modulo}.js\n// Autor: Felipe Rodrigues - FullTime Technology (2026)\nconst express = require('express');\nconst router = express.Router();\nconst { pool } = require('fulltime-core/utils/shared');\nconst { exigirPermissao } = require('fulltime-core/middlewares');\n\nrouter.get('/api/${modulo}', exigirPermissao('${modulo}', 'visualizar'), async (req, res) => {\n  const [rows] = await pool.query('SELECT id, nome, ativo FROM ${modulo} ORDER BY id DESC');\n  res.json(rows);\n});\n\nmodule.exports = router;\n`, 'utf8');
 }
 
 console.log(`Modulo "${modulo}" gerado em ${projeto}:\n - ${schemaFile}\n - ${routeFile}`);
