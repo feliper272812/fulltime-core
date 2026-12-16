@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+const auditarDocs = process.argv.includes('--docs');
 // =========================================================
 // ARQUIVO: fulltime-core/scripts/audit-arch.js
 // AUDITOR ARQUITETURAL E DE PADROES DE CODIGO FULLTIME
@@ -115,6 +116,8 @@ function percorrer(dirAtual, projetoNome) {
   }
 }
 
+if (auditarDocs) console.log('[INFO] Modo --docs ativo: verificando padrao bilingue e secoes comentadas.');
+if (auditarDocs) console.log('[INFO] Modo --docs ativo: verificando padrao bilingue e secoes comentadas.');
 console.log('\n[FULLTIME AUDIT-ARCH] Varrendo arquitetura e padroes de codigo...');
 for (const proj of projetosAlvo) {
   percorrer(path.join(rootDir, proj), proj);

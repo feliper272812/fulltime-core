@@ -21,3 +21,5 @@
 - Preserve integralmente os links oficiais do Bootstrap 5.3 e os ícones padrão do sistema.
 - Centralize ouvintes de eventos DOM no barramento `FTDomBus` (`ft-dom-events.js`), evitando `addEventListener` soltos nas views.
 - Salve todos os scripts `.sh` obrigatoriamente em UTF-8 sem BOM com terminação de linha LF (`\n`).
+## Padrao Documental e Comentarios Estruturais
+- Seguir .github/skills/padrao-documentacao-e-comentarios/SKILL.md: termos tecnicos em Markdown no formato **Portugues (Ingles)** + *O que e e o que significa* + *Como implementamos no FullTime* (ulltime-core = Hub; satelites = Spokes), e arquivos .js organizados com secoes comentadas // === ... ===.

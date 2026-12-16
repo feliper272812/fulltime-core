@@ -1,0 +1,22 @@
+# 12 - Catálogo de Scripts Autômatos e Orquestração (Automation Scripts)
+**Autor:** Felipe Rodrigues - FullTime Technology (2026)
+
+## 1. Orquestração de Ambiente (Environment Orchestration)
+- **O que é e o que significa:** Conjunto de automações que detectam o sistema operacional, isolam binários portáteis e controlam o ciclo de vida dos processos sem privilégios administrativos.
+- **Como implementamos no FullTime:** Scripts na raiz (C:\Projetos, D:\dev ou ~/projetos) coordenam o **Hub** (ulltime-core) e os **Spokes** (ulltime-ERP, ulltime-apps, ulltime-pdv, ulltime-node).
+
+| Script | Plataforma | Função e Parâmetros Principais |
+| :--- | :--- | :--- |
+| detectar_ambiente.bat/.ps1/.sh | Win / Linux / Termux | Detecta unidade/montagem dinâmica e injeta PATH na sessão. |
+| alidar_ambiente.ps1/.sh | Win / Linux / Termux | Valida Node.js, MySQL/MariaDB, Nginx e gera ersoes-ambiente.json. |
+| iniciar_ambiente.bat/.sh | Win / Linux / Termux | Menu interativo (erp, pps, 
+ode, pdv), modo dev (
+px --no-install nodemon) e instâncias (1..N). |
+| parar_ambiente.bat/.sh | Win / Linux / Termux | Encerra processos Node.js, 
+odemon, Nginx e janelas auxiliares. |
+| sincronizar_pendrive.bat/.ps1 | Windows | Espelhamento seletivo via **SHA-256** (C:\Projetos <-> D:\dev) ignorando 
+ode_modules/.git (-CheckOnly, -Reverso, -SemEnv, -Projeto). |
+| uditar_sistema.bat (udit-arch.js) | Multiplataforma | Auditoria estática (--estrito, --docs, --detalhes) exigindo 0 apontamentos. |
+| criar_modulo.bat (
+ovo-modulo.js) | Multiplataforma | Gera schema MySQL e rota Express com RBAC e seções comentadas. |
+| 	estar_smoke.bat (	est-smoke.js) | Multiplataforma | Teste de fumaça pós-start (/, /llms.txt, /503.html, /usuarios, /api/graphql). |

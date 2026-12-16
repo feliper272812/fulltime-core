@@ -56,6 +56,6 @@ C:\Projetos\ (ou D:\dev\ ou ~/projetos/)
 
 ### Regras de IndependÃªncia Modular
 * **DependÃªncia Local:** Cada satÃ©lite importa o nÃºcleo via "@fulltime/core": "file:../fulltime-core" no package.json.
-* **Isolamento entre SatÃ©lites:** SatÃ©lites (ulltime-ERP, ulltime-apps, ulltime-node) nunca importam arquivos diretamente uns dos outros.
-* **ResoluÃ§Ã£o em Cascata:** O servidor busca views e arquivos estÃ¡ticos primeiro no satÃ©lite ativo e, como fallback, no ulltime-core.
-* **DocumentaÃ§Ã£o Central:** Consulte os guias tÃ©cnicos completos em ../fulltime-core/Docs/ (ou no repositÃ³rio ulltime-core/Docs).
+* **Isolamento entre SatÃ©lites:** SatÃ©lites (fulltime-ERP, fulltime-apps, fulltime-node) nunca importam arquivos diretamente uns dos outros.
+* **ResoluÃ§Ã£o em Cascata:** O servidor busca views e arquivos estÃ¡ticos primeiro no satÃ©lite ativo e, como fallback, no fulltime-core.
+* **DocumentaÃ§Ã£o Central:** Consulte os guias tÃ©cnicos completos em ../fulltime-core/Docs/ (ou no repositÃ³rio fulltime-core/Docs).
