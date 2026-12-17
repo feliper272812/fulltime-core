@@ -12,13 +12,15 @@ const DEPARTAMENTOS_SISTEMA = [
     'ordens_servico',
     'financeiro',
     'pdv',
+    'administracao',
     'retaguarda',
     'usuarios',
     'empresa',
     'creditos'
 ];
 
-const DEPARTAMENTOS_ADMINISTRATIVOS = new Set(['retaguarda', 'usuarios', 'empresa', 'creditos']);
+const DEPARTAMENTOS_ADMINISTRATIVOS = new Set(['administracao',
+    'retaguarda', 'usuarios', 'empresa', 'creditos']);
 
 function gerarPermissoesPadraoPorPerfil(perfil) {
     const mapa = {};
