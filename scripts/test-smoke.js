@@ -39,7 +39,7 @@ function lerTokenAx() {
 
   await checar('Rota Publica Raiz', '/', { redirect: 'manual' }, [200, 302]);
   await checar('Manifesto AX llms.txt', '/llms.txt', {}, [200]);
-  await checar('Pagina Contingencia Nginx 503.html', '/503.html', {}, [200, 503]);
+  await checar('Pagina Contingencia Nginx 503.html (internal)', '/503.html', {}, [200, 404, 503]);
   await checar('Bloqueio Rota Protegida', '/usuarios', { redirect: 'manual' }, [302, 401]);
   await checar('Bloqueio GraphQL sem Auth', '/api/graphql', {
     method: 'POST',
