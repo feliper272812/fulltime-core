@@ -14,10 +14,6 @@ class FullTimeServer {
     this.logPrefix = options.logPrefix || 'fulltime';
     this.rootDir = options.rootDir || process.cwd();
     this.coreDir = path.resolve(__dirname, '..');
-    this.modoBackoffice = options.modoBackoffice === 'retaguarda' ? 'retaguarda' : 'administracao';
-    this.backofficeConfig = this.modoBackoffice === 'retaguarda'
-      ? { chave: 'retaguarda', titulo: 'Retaguarda', rota: '/retaguarda', view: 'retaguarda/retaguarda' }
-      : { chave: 'administracao', titulo: 'Administração', rota: '/administracao', view: 'administracao/administracao' };
 
     const portExterno = (process.env.PORT || '').trim();
     const envPath = path.join(this.rootDir, '.env');
@@ -315,7 +311,6 @@ class FullTimeServer {
         res.locals.usuarioLogado = req.session.usuario || null;
         res.locals.empresa = await obterEmpresaAtiva(pool);
         res.locals.temasSistema = await obterTemasAtivos(pool);
-        res.locals.backoffice = this.backofficeConfig;
         next();
       } catch (err) {
         next(err);
@@ -335,12 +330,9 @@ class FullTimeServer {
     const { criarGraphqlRouter } = require('../routes/graphqlRoutes');
     this.app.use('/api/graphql', criarGraphqlRouter(this.express, this.shared.pool));
     const { exigirPermissao } = this.permissoesMiddleware;
-    const { chave, rota, view } = this.backofficeConfig;
-    const rotaLegada = chave === 'retaguarda' ? '/administracao' : '/retaguarda';
-    this.app.get(rota, exigirPermissao(chave, 'visualizar'), (req, res) => {
-      return res.render(view, { rotaAtual: rota });
+    this.app.get('/retaguarda', exigirPermissao('retaguarda', 'visualizar'), (req, res) => {
+      return res.render('retaguarda/retaguarda', { rotaAtual: '/retaguarda' });
     });
-    this.app.get(rotaLegada, (req, res) => res.redirect(301, rota));
   }
 
   async onInitDatabase(_conn) {}
