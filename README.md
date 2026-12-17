@@ -13,17 +13,27 @@ Núcleo compartilhado Orientado a Objetos (OOP) do ecossistema **FullTime Techno
 
 ---
 
-## Documentação Técnica (`/Docs`)
+## Documentação Técnica (/Docs)
 
-* [01 — Arquitetura Core OOP e Modelo Cliente-Servidor Moderno](./Docs/01-ARQUITETURA-CORE-OOP.md)
-* [02 — Barramento Central de Eventos DOM e Padrões de UI](./Docs/02-BARRAMENTO-DOM-FRONTEND.md)
-* [03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda](./Docs/03-SEGURANCA-E-PERMISSOES.md)
-* [04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs](./Docs/04-ORQUESTRACAO-E-PARAMETRIZACAO.md)
-* [05 — Stack Tecnológica e Ecossistema Multiplataforma](./Docs/05-STACK-TECNOLOGICA-E-ECOSISTEMA.md)
-* [06 — Reanálise Arquitetural, Modelo OSI e Engenharia de Software](./Docs/06-REANALISE-ARQUITETURAL-E-ENGENHARIA.md)
-* [07 — API GraphQL Centralizada (Node.js + MySQL)](./Docs/07-API-GRAPHQL-MYSQL.md)
-
----
+- [01 — Arquitetura Core OOP e Hub-and-Spoke](./Docs/01-ARQUITETURA-CORE-OOP.md)
+- [02 — Barramento Central de Eventos DOM (FTDomBus)](./Docs/02-BARRAMENTO-DOM-FRONTEND.md)
+- [03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda](./Docs/03-SEGURANCA-E-PERMISSOES.md)
+- [04 — Orquestração de Ambiente, Parametrização e Isolamento de PIDs](./Docs/04-ORQUESTRACAO-E-PARAMETRIZACAO.md)
+- [05 — Stack Tecnológica e Ecossistema Multiplataforma](./Docs/05-STACK-TECNOLOGICA-E-ECOSISTEMA.md)
+- [06 — Reanálise Arquitetural, Modelo OSI e Engenharia de Software](./Docs/06-REANALISE-ARQUITETURAL-E-ENGENHARIA.md)
+- [07 — API GraphQL Centralizada (Node.js + MySQL)](./Docs/07-API-GRAPHQL-MYSQL.md)
+- [08 — Ambiente Portátil Multiplataforma](./Docs/08-AMBIENTE-PORTAVEL-MULTIPLATAFORMA.md)
+- [09 — Ambiente IDE (VS Code) e Ferramentas de IA](./Docs/09-AMBIENTE-IDE-VSCODE-E-IA.md)
+- [10 — Configuração de APIs Gratuitas](./Docs/10-CONFIGURACAO-APIS-GRATUITAS.md)
+- [11 — Prompts e Regras do Projeto](./Docs/11-PROMPTS-E-REGRAS-PROJETO.md)
+- [12 — Catálogo de Scripts Autômatos](./Docs/12-CATALOGO-SCRIPTS-AUTOMATOS.md)
+- [13 — Manual Completo de Instalação](./Docs/13-MANUAL-INSTALACAO.md)
+- [14 — Manual de Implementação e Desenvolvimento](./Docs/14-MANUAL-IMPLEMENTACAO-E-DESENVOLVIMENTO.md)
+- [15 — Desempenho, Eficiência e Otimização](./Docs/15-DESEMPENHO-E-OTIMIZACAO.md)
+- [Guia Node.js no Android (Termux)](./Docs/guia-nodejs-android-termux.md)
+- [Configuração de DNS](./Docs/DNS.md)
+- [Manual de Configuração de Hosts Remotos](./Docs/MANUAL-HOSTS-REMOTOS.md)
+- [Manual de Skills e MCPs](./Docs/MANUAL-SKILLS-MCPS.md)
 
 
 ## 🛠️ Ferramentas CLI e Comandos Rápidos (Raiz e Core)
@@ -44,18 +54,18 @@ Núcleo compartilhado Orientado a Objetos (OOP) do ecossistema **FullTime Techno
 
 ## Arquitetura Modular (Hub-and-Spoke)
 
-Este projeto segue a arquitetura modular distribuida **Hub-and-Spoke** da **FullTime Technology**, garantindo independencia entre os satelites e centralizacao no nucleo (@fulltime/core):
+Este projeto segue a arquitetura modular distribuída **Hub-and-Spoke** da **FullTime Technology**, garantindo independencia entre os satélites e centralização no núcleo (@fulltime/core):
 
 ```text
 C:\Projetos\ (ou D:\dev\ ou ~/projetos/)
- â”œâ”€â”€ fulltime-core/       <-- NUCLEO OBRIGATORIO (Hub: FullTimeServer, FTDomBus, Middlewares, Assets base)
+ â”œâ”€â”€ fulltime-core/       <-- núcleo OBRIGATORIO (Hub: FullTimeServer, FTDomBus, Middlewares, Assets base)
  â”œâ”€â”€ fulltime-ERP/        <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
  â”œâ”€â”€ fulltime-apps/       <-- SATELITE INDEPENDENTE (depende APENAS de ../fulltime-core)
  â””â”€â”€ fulltime-node/       <-- SUITE COMPLETA (depende de ../fulltime-core e agrega os modulos)
 ```
 
-### Regras de IndependÃªncia Modular
-* **DependÃªncia Local:** Cada satÃ©lite importa o nÃºcleo via "@fulltime/core": "file:../fulltime-core" no package.json.
-* **Isolamento entre SatÃ©lites:** SatÃ©lites (fulltime-ERP, fulltime-apps, fulltime-node) nunca importam arquivos diretamente uns dos outros.
-* **ResoluÃ§Ã£o em Cascata:** O servidor busca views e arquivos estÃ¡ticos primeiro no satÃ©lite ativo e, como fallback, no fulltime-core.
-* **DocumentaÃ§Ã£o Central:** Consulte os guias tÃ©cnicos completos em ../fulltime-core/Docs/ (ou no repositÃ³rio fulltime-core/Docs).
+### Regras de Independência Modular
+* **Dependência Local:** Cada satélite importa o núcleo via "@fulltime/core": "file:../fulltime-core" no package.json.
+* **Isolamento entre satélites:** satélites (fulltime-ERP, fulltime-apps, fulltime-node) nunca importam arquivos diretamente uns dos outros.
+* **Resolução em Cascata:** O servidor busca views e arquivos estáticos primeiro no satélite ativo e, como fallback, no fulltime-core.
+* **Documentação Central:** Consulte os guias técnicos completos em ../fulltime-core/Docs/ (ou no repositório fulltime-core/Docs).
