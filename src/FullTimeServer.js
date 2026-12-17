@@ -139,7 +139,33 @@ class FullTimeServer {
     }));
 
     this.app.set('view engine', 'ejs');
-    const vDirs = [path.join(this.rootDir, 'views')]; if (this.rootDir !== this.coreDir) vDirs.push(path.join(this.coreDir, 'views')); this.app.set('views', vDirs);
+    const vDirs = [path.join(this.rootDir, 'views')];
+    if (this.rootDir !== this.coreDir) {
+      vDirs.push(path.join(this.coreDir, 'views'));
+      const ejs = this.projectRequire('ejs');
+      const rootViews = path.join(this.rootDir, 'views');
+      const coreViews = path.join(this.coreDir, 'views');
+      const acharView = (p) => (p && fs.existsSync(p)) ? p : ((p && fs.existsSync(p + '.ejs')) ? p + '.ejs' : null);
+      const ftIncluder = (originalPath, parsedPath) => {
+        const direto = acharView(parsedPath);
+        if (direto) return { filename: direto };
+        const orig = String(originalPath || '');
+        const limpo = orig.replace(/^(\.\.?\/)+/, '');
+        const candidatos = [path.join(rootViews, limpo), path.join(coreViews, limpo)];
+        if (orig.startsWith('./')) {
+          candidatos.push(path.join(rootViews, 'partials', limpo), path.join(coreViews, 'partials', limpo));
+        }
+        for (const c of candidatos) {
+          const achado = acharView(c);
+          if (achado) return { filename: achado };
+        }
+        return parsedPath ? { filename: parsedPath } : undefined;
+      };
+      this.app.engine('ejs', (filePath, options, callback) => {
+        return ejs.renderFile(filePath, options, { includer: ftIncluder, views: vDirs, cache: Boolean(options.cache) }, callback);
+      });
+    }
+    this.app.set('views', vDirs);
     this.app.set('trust proxy', 'loopback');
 
     this.app.use(this.express.urlencoded({ extended: true, limit: '25mb' }));
