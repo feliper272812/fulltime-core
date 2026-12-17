@@ -22,7 +22,7 @@ const {
   validarCNPJ,
   formatarCNPJ,
   normalizarCNPJ
-} = require('../private/js/clientes');
+} = require('../private/js/shared');
 
 const {
   listarEmpresas,

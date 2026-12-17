@@ -15,6 +15,14 @@ class FullTimeServer {
     this.rootDir = options.rootDir || process.cwd();
     this.coreDir = path.resolve(__dirname, '..');
 
+    const satNodeModules = path.join(this.rootDir, 'node_modules');
+    if (fs.existsSync(satNodeModules)) {
+      process.env.NODE_PATH = process.env.NODE_PATH
+        ? (satNodeModules + path.delimiter + process.env.NODE_PATH)
+        : satNodeModules;
+      require('module').Module._initPaths();
+    }
+
     const portExterno = (process.env.PORT || '').trim();
     const envPath = path.join(this.rootDir, '.env');
     if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
@@ -35,12 +43,16 @@ class FullTimeServer {
       throw new Error(`PORT inválida: ${this.port}`);
     }
 
-    this.shared = this._requireModulo("private/js/shared");
+    const sharedMod = this._requireModulo("private/js/shared");
+    this.shared = typeof sharedMod.criarShared === 'function' ? sharedMod.criarShared(this.rootDir) : sharedMod;
     this.passwordUtils = this._requireModulo("private/js/password-utils");
     this.sessionSecretLoader = this._requireModulo("private/js/session-secret");
     this.empresaConfig = this._requireModulo("private/js/empresa-config");
     this.temasConfig = this._requireModulo("private/js/temas-config");
-    this.permissoesMiddleware = this._requireModulo("middlewares/permissoesMiddleware");
+    const permMod = this._requireModulo("middlewares/permissoesMiddleware");
+    this.permissoesMiddleware = typeof permMod.criarPermissoesMiddleware === 'function'
+      ? permMod.criarPermissoesMiddleware(this.shared.pool)
+      : permMod;
 
     this.app = this.express();
     this.logger = this._criarLogger();
@@ -152,6 +164,9 @@ class FullTimeServer {
         const orig = String(originalPath || '');
         const limpo = orig.replace(/^(\.\.?\/)+/, '');
         const candidatos = [path.join(rootViews, limpo), path.join(coreViews, limpo)];
+        if (limpo === 'partials/navbar') {
+          candidatos.push(path.join(rootViews, 'partials', 'nav-sistema'), path.join(coreViews, 'partials', 'nav-sistema'));
+        }
         if (orig.startsWith('./')) {
           candidatos.push(path.join(rootViews, 'partials', limpo), path.join(coreViews, 'partials', limpo));
         }

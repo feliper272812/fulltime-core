@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    ARQUIVO: private/js/shared.js
    Configurações de banco (Pool MySQL), middlewares e helpers compartilhados (Backend)
    Autor: Felipe Rodrigues - FullTime Technology
@@ -245,6 +245,6 @@ function filtrarComContadores(registros, busca, rawCampos, defs) {
   };
 }
 
-module.exports = { criarShared };
+module.exports = { criarShared, ...criarShared(process.cwd()) };
 
 

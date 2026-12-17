@@ -107,4 +107,5 @@ function criarPermissoesMiddleware(pool) {
     return { DEPARTAMENTOS_SISTEMA, carregarPermissoes, exigirPermissao };
 }
 
-module.exports = { DEPARTAMENTOS_SISTEMA, criarPermissoesMiddleware };
+const { pool: _defaultPool } = require('../private/js/shared');
+module.exports = { DEPARTAMENTOS_SISTEMA, criarPermissoesMiddleware, ...criarPermissoesMiddleware(_defaultPool) };
