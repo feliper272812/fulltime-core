@@ -52,15 +52,8 @@ function registrarDelegacaoPreview() {
   if (window.FTDomBus && typeof window.FTDomBus.on === 'function') {
     window.FTDomBus.on('input', '#formConfigMenu', tratarEventoFormularioMenu);
     window.FTDomBus.on('change', '#formConfigMenu', tratarEventoFormularioMenu);
-  } else {
-    document.addEventListener('input', tratarEventoFormularioMenu);
-    document.addEventListener('change', tratarEventoFormularioMenu);
   }
   atualizarPreviewAoVivo();
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', registrarDelegacaoPreview);
-} else {
-  registrarDelegacaoPreview();
-}
+registrarDelegacaoPreview();
