@@ -1,0 +1,95 @@
+<!-- =========================================================
+  ARQUIVO: fulltime-core/views/partials/navbar-sistema.ejs
+  BARRA DE NAVEGAÇÃO DIRIGIDA POR DADOS (MYSQL: menu_sistema)
+  Autor: Felipe Rodrigues - FullTime Technology (2026)
+========================================================= -->
+
+<%
+  const rotaAtualNav = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '';
+  const usuarioNav = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
+  const perfilNav = usuarioNav ? (usuarioNav.perfil || 'operador') : 'operador';
+  const menusDados = (typeof menusSistema !== 'undefined' && menusSistema) ? menusSistema : {};
+  const itensBarra = Array.isArray(menusDados.navbarPrincipal) ? menusDados.navbarPrincipal : [];
+  const itensDropRet = Array.isArray(menusDados.dropdownRetaguarda) ? menusDados.dropdownRetaguarda : [];
+
+  const podeVerItemMenu = (item) => {
+    if (!usuarioNav) return false;
+    if (!item.departamentoRbac) return true;
+    if (perfilNav === 'admin') return true;
+    if (typeof temPermissao === 'function') {
+      return temPermissao(item.departamentoRbac, item.acaoRbac || 'visualizar');
+    }
+    return item.departamentoRbac !== 'usuarios' && item.departamentoRbac !== 'empresa';
+  };
+
+  const classeCorItem = (estilo) => {
+    if (estilo === 'aviso') return 'text-warning fw-semibold';
+    if (estilo === 'sucesso') return 'text-success-emphasis fw-semibold';
+    return 'text-light';
+  };
+%>
+
+<nav id="navbarPrincipal" class="navbar navbar-expand-md navbar-dark fixed-top bg-primary shadow-sm">
+  <div class="container-fluid">
+    <%- include('./nav-dropdown-perfil') %>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Alternar navegação">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+      <ul class="navbar-nav me-auto mb-2 mb-md-0">
+        <% itensBarra.forEach((item) => { if (!podeVerItemMenu(item)) return; %>
+          <% if (item.estiloDestaque === 'dropdown') { %>
+            <% const visiveisDrop = itensDropRet.filter(podeVerItemMenu); %>
+            <% if (visiveisDrop.length > 0) { %>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-light<%= visiveisDrop.some(sub => rotaAtualNav.startsWith(sub.rota)) ? ' active fw-semibold' : '' %>" href="#" id="menuRetaguarda" role="button" data-bs-toggle="dropdown" aria-expanded="false"><%= item.rotulo %></a>
+                <ul class="dropdown-menu shadow-sm" aria-labelledby="menuRetaguarda">
+                  <% visiveisDrop.forEach((sub) => { %>
+                    <li><a class="dropdown-item" href="<%= sub.rota %>"><% if (sub.icone) { %><%= sub.icone %> <% } %><%= sub.rotulo %></a></li>
+                  <% }); %>
+                </ul>
+              </li>
+            <% } %>
+          <% } else { %>
+            <% const ehInicio = item.rota === '/'; %>
+            <% const ativo = ehInicio ? rotaAtualNav === '/' : (!item.rota.includes('?contexto=') && rotaAtualNav.startsWith(item.rota)); %>
+            <li class="nav-item">
+              <a class="nav-link <%= classeCorItem(item.estiloDestaque) %><%= ativo ? ' active fw-semibold' : '' %>" <%- ehInicio ? 'data-nav-inicio="true"' : '' %> href="<%= item.rota %>"><% if (item.icone) { %><%= item.icone %> <% } %><%= item.rotulo %></a>
+            </li>
+          <% } %>
+        <% }); %>
+      </ul>
+
+      <%- include('./nav-dropdown-tema') %>
+    </div>
+  </div>
+</nav>
+
+<script>
+  (function () {
+    const pathnameAtual = window.location.pathname.replace(/\/+$/, '') || '/';
+    const linksNav = document.querySelectorAll('#navbarPrincipal .navbar-nav .nav-link[href]');
+
+    linksNav.forEach((link) => {
+      const hrefRaw = link.getAttribute('href') || '';
+      if (hrefRaw.includes('?contexto=')) return;
+      const hrefLink = hrefRaw.replace(/\/+$/, '') || '/';
+      const ehInicio = link.getAttribute('data-nav-inicio') === 'true';
+      const corresponde = hrefLink === '/'
+        ? (pathnameAtual === '/' && ehInicio)
+        : (pathnameAtual === hrefLink || pathnameAtual.startsWith(hrefLink + '/'));
+
+      link.classList.toggle('active', corresponde);
+      link.classList.toggle('fw-semibold', corresponde);
+      if (corresponde) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  })();
+</script>
+
+<script src="/js/nav-content-spacing.js" defer></script>

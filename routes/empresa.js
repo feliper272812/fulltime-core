@@ -33,7 +33,8 @@ const {
 
 const { EMPRESA_FULLTIME_PADRAO } = require('../private/js/empresa-schema');
 const { listarTodosTemas, salvarTema, clonarTema, restaurarTemaPadrao, excluirTema } = require('../private/js/temas-config');
-const { exigirPermissao } = require('../middlewares/permissoesMiddleware');
+const { listarTodosMenus, salvarItemMenu, alternarAtivoMenu, excluirItemMenu } = require('../private/js/menu-config');
+const { DEPARTAMENTOS_SISTEMA, exigirPermissao } = require('../middlewares/permissoesMiddleware');
 
 const PASTA_LOGOTIPOS = path.resolve(__dirname, '..', 'public', 'images', 'Logotipos');
 
@@ -57,9 +58,13 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
     conexao = await obterConexao();
     const empresas = await listarEmpresas(conexao);
     const temas = await listarTodosTemas(conexao);
-    const abaAtiva = req.query.aba === 'temas' ? 'temas' : 'empresa';
+    const menus = await listarTodosMenus(conexao);
+    const abasPermitidas = new Set(['empresa', 'about', 'menus', 'temas']);
+    const abaAtiva = abasPermitidas.has(req.query.aba) ? req.query.aba : 'empresa';
     const temaIdQuery = Number(req.query.temaId);
     const temaEdicao = req.query.novoTema === '1' ? null : (temas.find((t) => t.id === temaIdQuery) || temas[0] || null);
+    const menuIdQuery = Number(req.query.menuId);
+    const menuEdicao = req.query.novoMenu === '1' ? null : (menus.find((m) => m.id === menuIdQuery) || null);
     const empresaAtiva = await obterEmpresaAtiva(conexao, { ignorarCache: true });
 
     const modoNovo = req.query.novo === '1';
@@ -88,7 +93,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
 
     res.render('empresa/configEmpresa', {
       pageTitle: 'Configurações da Empresa',
-      empresas, temas, temaEdicao, abaAtiva,
+      empresas, temas, temaEdicao, menus, menuEdicao, departamentosSistema: DEPARTAMENTOS_SISTEMA, abaAtiva,
       empresaAtiva,
       empresaEdicao,
       estados: ESTADOS,
@@ -100,7 +105,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
   } catch (err) {
     res.status(500).render('empresa/configEmpresa', {
       pageTitle: 'Configurações da Empresa',
-      empresas: [], temas: [], temaEdicao: null, abaAtiva: 'empresa',
+      empresas: [], temas: [], temaEdicao: null, menus: [], menuEdicao: null, departamentosSistema: DEPARTAMENTOS_SISTEMA, abaAtiva: 'empresa',
       empresaAtiva: res.locals.empresa,
       empresaEdicao: res.locals.empresa,
       estados: ESTADOS,
@@ -274,6 +279,64 @@ router.post('/temas/:id/excluir', exigirPermissao('empresa', 'editar'), async (r
     return res.redirect(`/empresa?aba=temas&sucesso=${encodeURIComponent('Tema customizado excluído com sucesso!')}`);
   } catch (err) {
     return res.redirect(`/empresa?aba=temas&erro=${encodeURIComponent(err.message)}`);
+  } finally {
+    if (conexao) try { await conexao.end(); } catch (_) {}
+  }
+});
+
+router.post('/about/salvar', exigirPermissao('empresa', 'editar'), async (req, res) => {
+  let conexao;
+  try {
+    conexao = await obterConexao();
+    const salva = await salvarSobreEmpresa(conexao, {
+      id: req.body.id || 1,
+      aboutTitulo: req.body.aboutTitulo,
+      aboutSubtitulo: req.body.aboutSubtitulo,
+      aboutTexto: req.body.aboutTexto,
+      aboutLogotipo: req.body.aboutLogotipo
+    });
+    return res.redirect(`/empresa?aba=about&id=${salva.id}&sucesso=${encodeURIComponent('Página Sobre (About) salva com sucesso!')}`);
+  } catch (err) {
+    return res.redirect(`/empresa?aba=about&erro=${encodeURIComponent(err.message)}`);
+  } finally {
+    if (conexao) try { await conexao.end(); } catch (_) {}
+  }
+});
+
+router.post('/menus/salvar', exigirPermissao('empresa', 'editar'), async (req, res) => {
+  let conexao;
+  try {
+    conexao = await obterConexao();
+    await salvarItemMenu(conexao, req.body || {});
+    return res.redirect(`/empresa?aba=menus&sucesso=${encodeURIComponent('Item de menu salvo com sucesso!')}`);
+  } catch (err) {
+    return res.redirect(`/empresa?aba=menus&erro=${encodeURIComponent(err.message)}`);
+  } finally {
+    if (conexao) try { await conexao.end(); } catch (_) {}
+  }
+});
+
+router.post('/menus/:id/toggle', exigirPermissao('empresa', 'editar'), async (req, res) => {
+  let conexao;
+  try {
+    conexao = await obterConexao();
+    await alternarAtivoMenu(conexao, req.params.id);
+    return res.redirect(`/empresa?aba=menus&sucesso=${encodeURIComponent('Status do item de menu atualizado!')}`);
+  } catch (err) {
+    return res.redirect(`/empresa?aba=menus&erro=${encodeURIComponent(err.message)}`);
+  } finally {
+    if (conexao) try { await conexao.end(); } catch (_) {}
+  }
+});
+
+router.post('/menus/:id/excluir', exigirPermissao('empresa', 'editar'), async (req, res) => {
+  let conexao;
+  try {
+    conexao = await obterConexao();
+    await excluirItemMenu(conexao, req.params.id);
+    return res.redirect(`/empresa?aba=menus&sucesso=${encodeURIComponent('Item de menu excluído com sucesso!')}`);
+  } catch (err) {
+    return res.redirect(`/empresa?aba=menus&erro=${encodeURIComponent(err.message)}`);
   } finally {
     if (conexao) try { await conexao.end(); } catch (_) {}
   }

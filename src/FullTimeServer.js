@@ -164,10 +164,8 @@ class FullTimeServer {
         const orig = String(originalPath || '');
         const limpo = orig.replace(/^(\.\.?\/)+/, '');
         const candidatos = [path.join(rootViews, limpo), path.join(coreViews, limpo)];
-        if (limpo === 'partials/navbar') {
-          candidatos.push(path.join(rootViews, 'partials', 'nav-sistema'), path.join(coreViews, 'partials', 'nav-sistema'));
-        } else if (limpo === 'partials/nav-sistema') {
-          candidatos.push(path.join(rootViews, 'partials', 'navbar'), path.join(coreViews, 'partials', 'navbar'));
+        if (limpo === 'partials/navbar' || limpo === 'partials/nav-sistema') {
+          candidatos.push(path.join(rootViews, 'partials', 'navbar-sistema'), path.join(coreViews, 'partials', 'navbar-sistema'));
         }
         if (orig.startsWith('./')) {
           candidatos.push(path.join(rootViews, 'partials', limpo), path.join(coreViews, 'partials', limpo));
@@ -310,6 +308,8 @@ class FullTimeServer {
       await conn.query(CREATE_TABLE_ORCAMENTO_ITENS_SQL);
       await conn.query(CREATE_TABLE_ORDENS_SERVICO_SQL);
 
+      const { garantirTabelaMenus } = this._requireModulo('private/js/menu-schema');
+      await garantirTabelaMenus(conn);
       await this.onInitDatabase(conn);
     } finally {
       await conn.end();
@@ -351,9 +351,28 @@ class FullTimeServer {
 
     this.app.use(async (req, res, next) => {
       try {
+        const { obterMenusPorContexto } = this._requireModulo('private/js/menu-config');
+        const pastaSat = path.basename(this.rootDir).toLowerCase();
+        const modoProjeto = (this.app.locals.navConfig && this.app.locals.navConfig.modo)
+          || (pastaSat === 'fulltime-apps' ? 'apps' : (pastaSat === 'fulltime-node' ? 'suite' : 'erp'));
+
+        if (req.query && (req.query.contexto === 'erp' || req.query.contexto === 'apps')) {
+          req.session.navContexto = req.query.contexto;
+        } else if (/^\/(clientes|fornecedores|produtos|orcamentos|os)(\/|$)/.test(req.path)) {
+          req.session.navContexto = 'erp';
+        } else if (/^\/(edicoes|markdown-editor|jsonreader5|remover-fundo|video-chat|apresentador|conversor-webm-mp4|pdv)(\/|$)/.test(req.path)) {
+          req.session.navContexto = 'apps';
+        }
+
+        const contextoAtivo = modoProjeto === 'apps'
+          ? 'apps'
+          : (modoProjeto === 'erp' ? 'erp' : (req.session.navContexto || 'erp'));
+
         res.locals.usuarioLogado = req.session.usuario || null;
         res.locals.empresa = await obterEmpresaAtiva(pool);
         res.locals.temasSistema = await obterTemasAtivos(pool);
+        res.locals.navContextoAtual = contextoAtivo;
+        res.locals.menusSistema = await obterMenusPorContexto(pool, { modoProjeto, contextoAtivo });
         next();
       } catch (err) {
         next(err);

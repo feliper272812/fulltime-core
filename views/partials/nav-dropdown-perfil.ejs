@@ -1,35 +1,35 @@
 <!-- =========================================================
-  ARQUIVO: views/partials/nav-dropdown-perfil.ejs
-
-  DROPDOWN DO PERFIL E ATALHOS DO SISTEMA COM PERMISSÕES
-
-  Tecnologias:
-- HTML5
-- CSS3
-- Bootstrap 5.3
-- ExpressJS
-- EJS (Embedded JavaScript)
-
-  Tema:
-- Light
-- Dark
-- Auto
-
-  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+  ARQUIVO: fulltime-core/views/partials/nav-dropdown-perfil.ejs
+  DROPDOWN DO PERFIL DIRIGIDO POR DADOS (MYSQL: menu_sistema)
+  Autor: Felipe Rodrigues - FullTime Technology (2026)
 ========================================================= -->
 
 <%
   const usuario = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
   const perfilDropdown = usuario ? (usuario.perfil || 'operador') : 'operador';
+  const menusDrop = (typeof menusSistema !== 'undefined' && menusSistema) ? menusSistema : {};
+  const itensTopo = Array.isArray(menusDrop.dropdownPerfilTopo) ? menusDrop.dropdownPerfilTopo : [];
+  const itensAtalhos = Array.isArray(menusDrop.dropdownPerfilAtalhos) ? menusDrop.dropdownPerfilAtalhos : [];
 
-  const podeAcaoDropdown = (dep, acao) => {
+  const podeVerItemDrop = (item) => {
     if (!usuario) return false;
+    if (!item.departamentoRbac) return true;
     if (perfilDropdown === 'admin') return true;
     if (typeof temPermissao === 'function') {
-      return temPermissao(dep, acao);
+      return temPermissao(item.departamentoRbac, item.acaoRbac || 'visualizar');
     }
     return false;
   };
+
+  const classeItemDrop = (estilo) => {
+    if (estilo === 'sucesso') return ' fw-semibold text-success';
+    if (estilo === 'aviso') return ' fw-semibold text-warning';
+    if (estilo === 'perigo') return ' text-danger';
+    return '';
+  };
+
+  const visiveisTopo = itensTopo.filter(podeVerItemDrop);
+  const visiveisAtalhos = itensAtalhos.filter(podeVerItemDrop);
 %>
 
 <div class="dropdown me-2">
@@ -52,33 +52,19 @@
       <li><h6 class="dropdown-header"><%= usuario.usuario %> (<%= usuario.departamento %>)</h6></li>
       <li><hr class="dropdown-divider" /></li>
     <% } %>
-    <li><a class="dropdown-item" href="/about">Sobre a FullTime</a></li>
-    <li><a class="dropdown-item" href="/creditos/apresentacao">🤝 Créditos e Apoiadores</a></li>
 
-    <% if (podeAcaoDropdown('empresa', 'visualizar')) { %>
-      <li><a class="dropdown-item fw-semibold text-success" href="/empresa">🏢 Dados da Empresa</a></li>
-    <% } %>
+    <% visiveisTopo.forEach((item) => { %>
+      <li><a class="dropdown-item<%= classeItemDrop(item.estiloDestaque) %>" href="<%= item.rota %>"><% if (item.icone) { %><%= item.icone %> <% } %><%= item.rotulo %></a></li>
+    <% }); %>
 
-    <% if (podeAcaoDropdown('usuarios', 'criar')) { %>
-      <li><a class="dropdown-item" href="/usuarios/novo">Cadastro de Usuários</a></li>
-    <% } %>
-    <% if (podeAcaoDropdown('usuarios', 'visualizar')) { %>
-      <li><a class="dropdown-item" href="/usuarios">Tabela de Usuários</a></li>
+    <% if (visiveisAtalhos.length > 0) { %>
+      <li><hr class="dropdown-divider" /></li>
+      <% visiveisAtalhos.forEach((item) => { %>
+        <li><a class="dropdown-item<%= classeItemDrop(item.estiloDestaque) %>" href="<%= item.rota %>"><% if (item.icone) { %><%= item.icone %> <% } %><%= item.rotulo %></a></li>
+      <% }); %>
     <% } %>
 
     <li><hr class="dropdown-divider" /></li>
-    <li><a class="dropdown-item" href="/terra">Terra</a></li>
-    <li><a class="dropdown-item" href="/fulltime">FullTime</a></li>
-    <li><a class="dropdown-item" href="/brasil">Brasil</a></li>
-    <li><a class="dropdown-item" href="/rs">Rio Grande do Sul</a></li>
-    <li><a class="dropdown-item" href="/canoas">Canoas</a></li>
-    <li><a class="dropdown-item" href="/sesc">SESC</a></li>
-    <li><a class="dropdown-item" href="/constantino">Constantino</a></li>
-    <li><a class="dropdown-item" href="/pt">PT</a></li>
-    <li><hr class="dropdown-divider" /></li>
-    <li><a class="dropdown-item" href="/felipe">Felipe Rodrigues</a></li>
-    <li><a class="dropdown-item" href="/gabriel-constantino">Gabriel Constantino</a></li>
-    <li><a class="dropdown-item" href="/video-chat">Video Chat</a></li>
     <li><a class="dropdown-item" href="/usuarios/perfil">Perfil</a></li>
     <li><a id="btnSair" class="dropdown-item text-danger" href="/logout">Sair</a></li>
   </ul>

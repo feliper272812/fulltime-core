@@ -101,17 +101,40 @@
         }
       }) %>
       <div class="card-body">
-        <% const abaSelecionada = (typeof abaAtiva !== 'undefined' && abaAtiva === 'temas') ? 'temas' : 'empresa'; %>
+        <% const abaSelecionada = (typeof abaAtiva !== 'undefined' && ['empresa','about','menus','temas'].includes(abaAtiva)) ? abaAtiva : 'empresa'; %>
         <ul class="nav nav-tabs mb-3" role="tablist">
           <li class="nav-item">
             <a class="nav-link <%= abaSelecionada === 'empresa' ? 'active fw-semibold' : '' %>" href="/empresa">🏢 Dados da Empresa &amp; Logotipos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= abaSelecionada === 'about' ? 'active fw-semibold' : '' %>" href="/empresa?aba=about">ℹ️ Página Sobre (About)</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= abaSelecionada === 'menus' ? 'active fw-semibold' : '' %>" href="/empresa?aba=menus">🧭 Menus &amp; Navegação</a>
           </li>
           <li class="nav-item">
             <a class="nav-link <%= abaSelecionada === 'temas' ? 'active fw-semibold' : '' %>" href="/empresa?aba=temas">🎨 Temas do Sistema</a>
           </li>
         </ul>
 
-        <% if (abaSelecionada === 'temas') { %>
+        <% if (sucessoMsg && abaSelecionada !== 'empresa') { %>
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Sucesso:</strong> <%= sucessoMsg %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+          </div>
+        <% } %>
+        <% if (erroMsg && abaSelecionada !== 'empresa') { %>
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Atenção:</strong> <%= erroMsg %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+          </div>
+        <% } %>
+
+        <% if (abaSelecionada === 'about') { %>
+          <%- include('./partials/aba-about') %>
+        <% } else if (abaSelecionada === 'menus') { %>
+          <%- include('./partials/aba-menus') %>
+        <% } else if (abaSelecionada === 'temas') { %>
           <%- include('./partials/aba-temas') %>
         <% } else { %>
         <p class="text-muted small mb-2">Gerencie os dados cadastrais exibidos nas impressões (Orçamentos, OS, PDV e Cupom Fiscal)</p>
@@ -313,6 +336,9 @@
               </div>
             </div>
 
+          </div>
+        </div>
+        <% } %>
             <div id="painelImagemEmpresa" class="card shadow-sm border-primary card-custom d-none">
               <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
                 <span id="tituloPainelLogoEmpresa" class="fw-semibold">🖼️ Selecionar Imagem do Logotipo</span>
@@ -363,9 +389,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-        <% } %>
       </div>
     </div>
   </main>

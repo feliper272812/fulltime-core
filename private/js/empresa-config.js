@@ -47,6 +47,10 @@ function normalizarLinhaEmpresa(row) {
     uf: String(row.uf || '').trim().toUpperCase().slice(0, 2),
     logotipoSistema: sanitizarCaminhoLogotipo(row.logotipo_sistema || row.logotipoSistema, EMPRESA_FULLTIME_PADRAO.logotipoSistema),
     logotipoTerra: sanitizarCaminhoLogotipo(row.logotipo_terra || row.logotipoTerra, EMPRESA_FULLTIME_PADRAO.logotipoTerra),
+    aboutTitulo: String(row.about_titulo || row.aboutTitulo || EMPRESA_FULLTIME_PADRAO.aboutTitulo).trim(),
+    aboutSubtitulo: String(row.about_subtitulo || row.aboutSubtitulo || EMPRESA_FULLTIME_PADRAO.aboutSubtitulo).trim(),
+    aboutTexto: String(row.about_texto !== undefined ? row.about_texto : (row.aboutTexto !== undefined ? row.aboutTexto : EMPRESA_FULLTIME_PADRAO.aboutTexto)).trim(),
+    aboutLogotipo: sanitizarCaminhoLogotipo(row.about_logotipo || row.aboutLogotipo, EMPRESA_FULLTIME_PADRAO.aboutLogotipo),
     ativa: Boolean(Number(row.ativa))
   };
 }
@@ -63,6 +67,10 @@ function obterFallbackEnv() {
     uf: process.env.EMPRESA_UF || EMPRESA_FULLTIME_PADRAO.uf,
     logotipoSistema: sanitizarCaminhoLogotipo(process.env.EMPRESA_LOGOTIPO_SISTEMA, EMPRESA_FULLTIME_PADRAO.logotipoSistema),
     logotipoTerra: sanitizarCaminhoLogotipo(process.env.EMPRESA_LOGOTIPO_TERRA, EMPRESA_FULLTIME_PADRAO.logotipoTerra),
+    aboutTitulo: EMPRESA_FULLTIME_PADRAO.aboutTitulo,
+    aboutSubtitulo: EMPRESA_FULLTIME_PADRAO.aboutSubtitulo,
+    aboutTexto: EMPRESA_FULLTIME_PADRAO.aboutTexto,
+    aboutLogotipo: EMPRESA_FULLTIME_PADRAO.aboutLogotipo,
     ativa: true
   };
 }
@@ -219,6 +227,22 @@ async function salvarEmpresa(conexao, dadosEntrada, envFilePath = DEFAULT_ENV_PA
   return normalizarLinhaEmpresa(rows[0]);
 }
 
+async function salvarSobreEmpresa(conexao, dadosEntrada) {
+  await garantirTabelaEmpresas(conexao);
+  const idNum = Number(dadosEntrada.id) || 1;
+  const aboutTitulo = String(dadosEntrada.aboutTitulo || EMPRESA_FULLTIME_PADRAO.aboutTitulo).trim().slice(0, 180);
+  const aboutSubtitulo = String(dadosEntrada.aboutSubtitulo || EMPRESA_FULLTIME_PADRAO.aboutSubtitulo).trim().slice(0, 120);
+  const aboutTexto = String(dadosEntrada.aboutTexto || '').trim();
+  const aboutLogotipo = sanitizarCaminhoLogotipo(dadosEntrada.aboutLogotipo, EMPRESA_FULLTIME_PADRAO.aboutLogotipo);
+  await conexao.query(
+    'UPDATE empresas SET about_titulo = ?, about_subtitulo = ?, about_texto = ?, about_logotipo = ? WHERE id = ?',
+    [aboutTitulo, aboutSubtitulo, aboutTexto, aboutLogotipo, idNum]
+  );
+  limparCacheEmpresa();
+  const [rows] = await conexao.query('SELECT * FROM empresas WHERE id = ? LIMIT 1', [idNum]);
+  return normalizarLinhaEmpresa(rows[0]);
+}
+
 module.exports = {
   limparCacheEmpresa,
   normalizarLinhaEmpresa,
@@ -227,5 +251,6 @@ module.exports = {
   obterEmpresaAtiva,
   listarEmpresas,
   ativarEmpresaPorId,
-  salvarEmpresa
+  salvarEmpresa,
+  salvarSobreEmpresa
 };

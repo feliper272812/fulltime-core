@@ -1,0 +1,161 @@
+<%
+  const listaMenus = (typeof menus !== 'undefined' && Array.isArray(menus)) ? menus : [];
+  const itemEdit = (typeof menuEdicao !== 'undefined' && menuEdicao) ? menuEdicao : {};
+  const depsMenu = (typeof departamentosSistema !== 'undefined' && Array.isArray(departamentosSistema)) ? departamentosSistema : [];
+  const podeEditarMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa);
+%>
+
+<p class="text-muted small mb-3">Gerencie dinamicamente os itens da barra de navegação principal e dos dropdowns por projeto, contexto e permissão RBAC.</p>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 card-custom">
+      <div class="card-header bg-primary text-white fw-semibold d-flex justify-content-between align-items-center">
+        <span><%= itemEdit.id ? `Editar Item #${itemEdit.id}` : 'Novo Item de Menu' %></span>
+        <% if (itemEdit.id) { %>
+          <a href="/empresa?aba=menus&novoMenu=1" class="btn btn-sm btn-light text-dark">+ Novo</a>
+        <% } %>
+      </div>
+      <div class="card-body">
+        <form id="formConfigMenu" method="post" action="/empresa/menus/salvar" autocomplete="off">
+          <fieldset <%= !podeEditarMenu ? 'disabled' : '' %> class="border-0 p-0 m-0">
+            <input type="hidden" name="id" value="<%= itemEdit.id || '' %>">
+
+            <div class="row">
+              <div class="col-md-8 mb-2">
+                <label class="form-label small fw-semibold" for="menuRotulo">Rótulo *</label>
+                <input type="text" id="menuRotulo" name="rotulo" class="form-control form-control-sm" required maxlength="100" value="<%= itemEdit.rotulo || '' %>" placeholder="Ex.: Relatórios">
+              </div>
+              <div class="col-md-4 mb-2">
+                <label class="form-label small fw-semibold" for="menuIcone">Ícone / Emoji</label>
+                <input type="text" id="menuIcone" name="icone" class="form-control form-control-sm" maxlength="30" value="<%= itemEdit.icone || '' %>" placeholder="📊">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-8 mb-2">
+                <label class="form-label small fw-semibold" for="menuRota">Rota / Destino *</label>
+                <input type="text" id="menuRota" name="rota" class="form-control form-control-sm" required maxlength="200" value="<%= itemEdit.rota || '' %>" placeholder="/relatorios">
+              </div>
+              <div class="col-md-4 mb-2">
+                <label class="form-label small fw-semibold" for="menuOrdem">Ordem</label>
+                <input type="number" id="menuOrdem" name="ordem" class="form-control form-control-sm" value="<%= itemEdit.ordem || 100 %>">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-2">
+                <label class="form-label small fw-semibold" for="menuProjeto">Projeto Alvo</label>
+                <select id="menuProjeto" name="projeto" class="form-select form-select-sm">
+                  <% [['todos','Todos os Projetos'],['erp','Apenas ERP'],['apps','Apenas Apps'],['suite','Apenas Suíte (Node)'],['pdv','Apenas PDV']].forEach(([v,t]) => { %>
+                    <option value="<%= v %>" <%= (itemEdit.projeto || 'todos') === v ? 'selected' : '' %>><%= t %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="form-label small fw-semibold" for="menuContexto">Contexto de Visão</label>
+                <select id="menuContexto" name="contexto" class="form-select form-select-sm">
+                  <% [['todos','Todos os Contextos'],['erp','Contexto ERP'],['apps','Contexto Apps'],['pdv','Contexto PDV']].forEach(([v,t]) => { %>
+                    <option value="<%= v %>" <%= (itemEdit.contexto || 'todos') === v ? 'selected' : '' %>><%= t %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-semibold" for="menuLocalizacao">Localização na Interface</label>
+              <select id="menuLocalizacao" name="localizacao" class="form-select form-select-sm">
+                <% [['navbar_principal','Barra Principal (Navbar)'],['dropdown_retaguarda','Dropdown Retaguarda'],['dropdown_perfil_topo','Dropdown Perfil (Topo)'],['dropdown_perfil_atalhos','Dropdown Perfil (Atalhos)']].forEach(([v,t]) => { %>
+                  <option value="<%= v %>" <%= (itemEdit.localizacao || 'navbar_principal') === v ? 'selected' : '' %>><%= t %></option>
+                <% }); %>
+              </select>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-2">
+                <label class="form-label small fw-semibold" for="menuDepRbac">Permissão (Departamento)</label>
+                <select id="menuDepRbac" name="departamentoRbac" class="form-select form-select-sm">
+                  <option value="">Livre (Qualquer Autenticado)</option>
+                  <% depsMenu.forEach((d) => { %>
+                    <option value="<%= d.chave %>" <%= (itemEdit.departamentoRbac || '') === d.chave ? 'selected' : '' %>><%= d.rotulo %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="form-label small fw-semibold" for="menuEstilo">Estilo / Tipo</label>
+                <select id="menuEstilo" name="estiloDestaque" class="form-select form-select-sm">
+                  <% [['padrao','Link Padrão'],['dropdown','Grupo Dropdown'],['sucesso','Destaque Verde'],['aviso','Destaque Amarelo'],['perigo','Destaque Vermelho']].forEach(([v,t]) => { %>
+                    <option value="<%= v %>" <%= (itemEdit.estiloDestaque || 'padrao') === v ? 'selected' : '' %>><%= t %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+
+            <% if (podeEditarMenu) { %>
+              <div class="d-flex justify-content-end gap-2 mt-3">
+                <a href="/empresa?aba=menus" class="btn btn-sm btn-outline-secondary">Limpar</a>
+                <button type="submit" class="btn btn-sm btn-success fw-semibold">💾 Salvar Item de Menu</button>
+              </div>
+            <% } %>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+<div class="col-lg-7">
+    <div class="card shadow-sm border-0 card-custom">
+      <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
+        <span>Itens Cadastrados (<%= listaMenus.length %>)</span>
+        <span class="badge text-bg-secondary">MySQL: menu_sistema</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th class="ps-2">Ord</th>
+                <th>Rótulo / Rota</th>
+                <th>Local / Contexto</th>
+                <th>Status</th>
+                <% if (podeEditarMenu) { %><th class="text-end pe-2">Ações</th><% } %>
+              </tr>
+            </thead>
+            <tbody>
+              <% listaMenus.forEach((m) => { %>
+                <tr class="<%= m.ativo ? '' : 'table-secondary text-muted' %>">
+                  <td class="ps-2 small fw-bold"><%= m.ordem %></td>
+                  <td>
+                    <div class="fw-semibold small"><%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %></div>
+                    <code class="small"><%= m.rota %></code>
+                  </td>
+                  <td class="small">
+                    <span class="badge text-bg-info text-dark"><%= m.localizacao %></span>
+                    <span class="badge text-bg-secondary"><%= m.projeto %>/<%= m.contexto %></span>
+                  </td>
+                  <td>
+                    <span class="badge <%= m.ativo ? 'bg-success' : 'text-bg-secondary' %>"><%= m.ativo ? 'Ativo' : 'Inativo' %></span>
+                  </td>
+                  <% if (podeEditarMenu) { %>
+                    <td class="text-end pe-2">
+                      <div class="d-inline-flex gap-1">
+                        <a href="/empresa?aba=menus&menuId=<%= m.id %>" class="btn btn-xs btn-outline-primary py-0 px-2">Editar</a>
+                        <form method="post" action="/empresa/menus/<%= m.id %>/toggle" class="d-inline">
+                          <button type="submit" class="btn btn-xs btn-outline-warning py-0 px-2"><%= m.ativo ? 'Off' : 'On' %></button>
+                        </form>
+                        <% if (String(m.codigoUnico || '').startsWith('custom_')) { %>
+                          <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline">
+                            <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2">X</button>
+                          </form>
+                        <% } %>
+                      </div>
+                    </td>
+                  <% } %>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
