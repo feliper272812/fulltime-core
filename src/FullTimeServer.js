@@ -166,6 +166,8 @@ class FullTimeServer {
         const candidatos = [path.join(rootViews, limpo), path.join(coreViews, limpo)];
         if (limpo === 'partials/navbar') {
           candidatos.push(path.join(rootViews, 'partials', 'nav-sistema'), path.join(coreViews, 'partials', 'nav-sistema'));
+        } else if (limpo === 'partials/nav-sistema') {
+          candidatos.push(path.join(rootViews, 'partials', 'navbar'), path.join(coreViews, 'partials', 'navbar'));
         }
         if (orig.startsWith('./')) {
           candidatos.push(path.join(rootViews, 'partials', limpo), path.join(coreViews, 'partials', limpo));
