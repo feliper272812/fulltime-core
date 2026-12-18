@@ -1,7 +1,7 @@
 /* =========================================================
    ARQUIVO: fulltime-core/public/js/aba-menus-preview.js
-   DESCRIÇÃO: Pré-visualização visual ao vivo da barra de navegação na gestão de menus
-   TECNOLOGIAS: JavaScript ES6+, Bootstrap 5.3
+   DESCRIÇÃO: Pré-visualização visual ao vivo da barra de navegação na gestão de menus (FTDomBus)
+   TECNOLOGIAS: JavaScript ES6+, Bootstrap 5.3, FTDomBus
    TEMAS: Light, Dark, Auto
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
@@ -13,6 +13,8 @@ const MAPA_ESTILOS_NAV = {
   aviso: 'btn btn-sm btn-warning text-dark ms-1',
   perigo: 'btn btn-sm btn-danger ms-1'
 };
+
+const CAMPOS_MONITORADOS = new Set(['menuRotulo', 'menuIcone', 'menuRota', 'menuEstilo', 'menuLocalizacao']);
 
 function atualizarPreviewAoVivo() {
   const previewChip = document.getElementById('previewItemRascunho');
@@ -39,19 +41,26 @@ function atualizarPreviewAoVivo() {
   }
 }
 
-function iniciarPreviewMenus() {
-  ['menuRotulo', 'menuIcone', 'menuRota', 'menuEstilo', 'menuLocalizacao'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.addEventListener('input', atualizarPreviewAoVivo);
-      el.addEventListener('change', atualizarPreviewAoVivo);
-    }
-  });
+function tratarEventoFormularioMenu(evento) {
+  const alvoEl = evento && evento.target;
+  if (alvoEl && CAMPOS_MONITORADOS.has(alvoEl.id)) {
+    atualizarPreviewAoVivo();
+  }
+}
+
+function registrarDelegacaoPreview() {
+  if (window.FTDomBus && typeof window.FTDomBus.on === 'function') {
+    window.FTDomBus.on('input', '#formConfigMenu', tratarEventoFormularioMenu);
+    window.FTDomBus.on('change', '#formConfigMenu', tratarEventoFormularioMenu);
+  } else {
+    document.addEventListener('input', tratarEventoFormularioMenu);
+    document.addEventListener('change', tratarEventoFormularioMenu);
+  }
   atualizarPreviewAoVivo();
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', iniciarPreviewMenus);
+  document.addEventListener('DOMContentLoaded', registrarDelegacaoPreview);
 } else {
-  iniciarPreviewMenus();
+  registrarDelegacaoPreview();
 }
