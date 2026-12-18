@@ -182,4 +182,12 @@ router.get('/logout', (req, res) => {
   });
 });
 
+const { obterVitrinePorSlug } = require('../private/js/vitrine-config');
+
+router.get('/about', exigirAutenticacao, async (req, res) => {
+  let vitrine = null;
+  try { vitrine = await obterVitrinePorSlug('about'); } catch (_) {}
+  return res.render('institucional/about', { pageTitle: 'Sobre o Sistema | FullTime Technology', vitrine });
+});
+
 module.exports = router;

@@ -40,6 +40,7 @@ const LABELS_DEPARTAMENTOS = {
   orcamentos: 'Orçamentos',
   ordens_servico: 'Ordens de Serviço',
   financeiro: 'Financeiro',
+  retaguarda: 'Retaguarda',
   usuarios: 'Usuários',
   empresa: 'Empresa',
   creditos: 'Créditos (Apoiadores)'
@@ -190,7 +191,8 @@ router.get('/', exigirPermissao('usuarios', 'visualizar'), async (req, res) => {
     conn = await obterConexao();
     const usuarios = await consultarUsuarios(conn, busca);
     const mensagem = typeof req.query.mensagem === 'string' ? req.query.mensagem : '';
-    res.render('usuarios/usuarios-index', { usuarios, busca, mensagem });
+    const perfilFiltro = typeof req.query.perfil === 'string' ? req.query.perfil.trim().toLowerCase() : '';
+    res.render('usuarios/usuarios-index', { usuarios, busca, mensagem, perfilFiltro });
   } catch (err) {
     req.log.error({ err }, 'Erro MySQL na rota /usuarios');
     res.status(500).send('Não foi possível carregar os usuários.');

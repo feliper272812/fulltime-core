@@ -17,10 +17,10 @@
 
   Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
 ========================================================= -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-    <%- include('../partials/head', { pageTitle: 'Usuários' }) %>
+    <%- include('../partials/head', { pageTitle: 'Usuários | FullTime Technology' }) %>
 </head>
 <body>
     <%- include('../partials/navbar') %>
@@ -41,12 +41,20 @@
         const podeCriarUsuario = checarPermissaoUsuario('criar');
         const podeEditarUsuario = checarPermissaoUsuario('editar');
         const podeExcluirUsuario = checarPermissaoUsuario('excluir');
-        const podeExportarUsuario = checarPermissaoUsuario('exportar');
 
-        const listaUsuarios = (typeof locals !== 'undefined' && Array.isArray(locals.usuarios)) ? locals.usuarios : [];
+        const todosUsuarios = (typeof locals !== 'undefined' && Array.isArray(locals.usuarios)) ? locals.usuarios : [];
         const mensagemTabela = (typeof locals !== 'undefined' && locals.mensagem) ? locals.mensagem : null;
         const buscaTabela = (typeof locals !== 'undefined' && locals.busca) ? locals.busca : '';
+        const perfilFiltroRaw = (typeof locals !== 'undefined' && locals.perfilFiltro) ? String(locals.perfilFiltro).toLowerCase() : '';
+        const perfisPermitidosFiltro = new Set(['admin', 'gerente', 'operador', 'custom']);
+        const perfilFiltro = perfisPermitidosFiltro.has(perfilFiltroRaw) ? perfilFiltroRaw : '';
+
+        const listaUsuarios = perfilFiltro
+            ? todosUsuarios.filter(u => ((u.perfil || 'operador').toLowerCase() === 'consulta' ? 'operador' : (u.perfil || 'operador').toLowerCase()) === perfilFiltro)
+            : todosUsuarios;
+
         const queryBusca = buscaTabela ? '?q=' + encodeURIComponent(buscaTabela) : '';
+        const temFiltroAtivo = Boolean(buscaTabela) || Boolean(perfilFiltro);
     %>
 
     <main class="container-fluid py-2">
@@ -69,18 +77,28 @@
                     ],
                     total: listaUsuarios.length,
                     labelTotal: 'Total',
+                    filtros: {
+                        ariaLabel: 'Filtro por perfil de usuário',
+                        opcoes: [
+                            { texto: 'Todos', ativo: !perfilFiltro, href: '/usuarios' + queryBusca },
+                            { texto: 'Administrador', ativo: perfilFiltro === 'admin', href: '/usuarios?' + new URLSearchParams({ ...(buscaTabela ? { q: buscaTabela } : {}), perfil: 'admin' }).toString() },
+                            { texto: 'Gerente', ativo: perfilFiltro === 'gerente', href: '/usuarios?' + new URLSearchParams({ ...(buscaTabela ? { q: buscaTabela } : {}), perfil: 'gerente' }).toString() },
+                            { texto: 'Operador', ativo: perfilFiltro === 'operador', href: '/usuarios?' + new URLSearchParams({ ...(buscaTabela ? { q: buscaTabela } : {}), perfil: 'operador' }).toString() },
+                            { texto: 'Personalizado', ativo: perfilFiltro === 'custom', href: '/usuarios?' + new URLSearchParams({ ...(buscaTabela ? { q: buscaTabela } : {}), perfil: 'custom' }).toString() }
+                        ]
+                    },
                     busca: {
                         action: '/usuarios',
                         name: 'q',
                         valor: buscaTabela,
                         placeholder: 'Pesquisar usuário, departamento ou perfil',
                         ariaLabel: 'Pesquisar usuário',
-                        temFiltroAtivo: Boolean(buscaTabela),
+                        hiddenFields: { perfil: perfilFiltro },
+                        temFiltroAtivo,
                         urlLimpar: '/usuarios'
                     }
                 }
             }) %>
-
             <div class="card-body pt-2">
                 <% if (mensagemTabela) { %>
                     <div class="alert alert-success alert-dismissible fade show" role="status">
@@ -91,10 +109,10 @@
 
                 <% if (listaUsuarios.length === 0) { %>
                     <div class="alert alert-info mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <span>Nenhum usuário encontrado<% if (buscaTabela) { %> para "<%= buscaTabela %>"<% } %>.</span>
+                        <span>Nenhum usuário encontrado<% if (temFiltroAtivo) { %> para os filtros selecionados<% } %>.</span>
                         <div class="d-flex gap-2">
-                            <% if (buscaTabela) { %>
-                                <a class="btn btn-sm btn-outline-secondary" href="/usuarios">Limpar filtro</a>
+                            <% if (temFiltroAtivo) { %>
+                                <a class="btn btn-sm btn-outline-secondary" href="/usuarios">Limpar filtros</a>
                             <% } %>
                             <% if (podeCriarUsuario) { %>
                                 <a class="btn btn-sm btn-success" href="/usuarios/novo">Cadastrar usuário</a>

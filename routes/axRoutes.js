@@ -67,7 +67,7 @@ router.get('/status', async (req, res) => {
   }
 
   res.json({
-    sistema: 'fulltime-node',
+    sistema: (req.app.locals.axConfig && req.app.locals.axConfig.sistema) || require('path').basename(process.cwd()),
     empresa: 'FullTime Technology',
     status: 'online',
     timestamp: new Date().toISOString(),
@@ -97,7 +97,7 @@ router.get('/status', async (req, res) => {
 router.get('/manifest', (req, res) => {
   res.json({
     protocolo: 'AX-Manifest/1.0',
-    sistema: 'fulltime-node',
+    sistema: (req.app.locals.axConfig && req.app.locals.axConfig.sistema) || require('path').basename(process.cwd()),
     llmsTxt: '/llms.txt',
     autenticacao: {
       metodosAceitos: ['express-session', 'header:X-Agent-Token'],
