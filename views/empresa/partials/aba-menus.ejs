@@ -1,11 +1,75 @@
 <%
-  const listaMenus = (typeof menus !== 'undefined' && Array.isArray(menus)) ? menus : [];
+  const todosMenus = (typeof menus !== 'undefined' && Array.isArray(menus)) ? menus : [];
   const itemEdit = (typeof menuEdicao !== 'undefined' && menuEdicao) ? menuEdicao : {};
   const depsMenu = (typeof departamentosSistema !== 'undefined' && Array.isArray(departamentosSistema)) ? departamentosSistema : [];
   const podeEditarMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa);
+
+  const ctxBruto = String((typeof locals !== 'undefined' && locals.navContextoAtual) ? locals.navContextoAtual : 'erp').toLowerCase();
+  const contextoAtivoNav = ['erp', 'apps', 'pdv'].includes(ctxBruto) ? ctxBruto : 'erp';
+  const mapaCtx = {
+    erp: { nome: 'FullTime ERP', badge: 'text-bg-primary' },
+    apps: { nome: 'FullTime Apps', badge: 'text-bg-success' },
+    pdv: { nome: 'FullTime PDV', badge: 'text-bg-warning text-dark' }
+  };
+  const infoCtx = mapaCtx[contextoAtivoNav];
+
+  const listaMenus = todosMenus
+    .filter((m) => {
+      const c = String(m.contexto || 'todos').toLowerCase();
+      const p = String(m.projeto || 'todos').toLowerCase();
+      return (c === contextoAtivoNav || c === 'todos') && (p === contextoAtivoNav || p === 'todos' || p === 'suite');
+    })
+    .sort((a, b) => Number(a.ordem || 100) - Number(b.ordem || 100));
+
+  const itensNavbar = listaMenus.filter((m) => m.ativo && (m.localizacao || 'navbar_principal') === 'navbar_principal');
+  const empresaPrev = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {};
 %>
 
-<p class="text-muted small mb-3">Gerencie dinamicamente os itens da barra de navegação principal e dos dropdowns por projeto, contexto e permissão RBAC.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <span class="badge <%= infoCtx.badge %> me-1">Contexto Ativo: <%= infoCtx.nome %></span>
+    <span class="text-body-secondary small">Exibindo exclusivamente os itens da barra de navegação deste contexto.</span>
+  </div>
+  <div class="btn-group btn-group-sm" role="group">
+    <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=erp" class="btn <%= contextoAtivoNav === 'erp' ? 'btn-primary' : 'btn-outline-secondary' %>">Nav ERP</a>
+    <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=apps" class="btn <%= contextoAtivoNav === 'apps' ? 'btn-success' : 'btn-outline-secondary' %>">Nav Apps</a>
+    <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=pdv" class="btn <%= contextoAtivoNav === 'pdv' ? 'btn-warning text-dark' : 'btn-outline-secondary' %>">Nav PDV</a>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 card-custom mb-3">
+  <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
+    <span>Pré-visualização ao Vivo — <%= infoCtx.nome %></span>
+    <% if (podeEditarMenu) { %>
+      <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=<%= contextoAtivoNav %>&novoMenu=1" class="btn btn-sm btn-success fw-semibold">+ Novo Item</a>
+    <% } %>
+  </div>
+  <div class="card-body bg-body-tertiary p-3">
+    <nav class="navbar navbar-expand-lg rounded border bg-body px-3 py-2 shadow-sm">
+      <span class="navbar-brand fw-bold d-flex align-items-center gap-2 me-3 fs-6">
+        <img src="<%= empresaPrev.logotipoSistema || '/images/Logotipos/logob-1-transparente.png' %>" alt="Logo" width="24" height="24" class="rounded">
+        <span><%= empresaPrev.nomeFantasia || 'FullTime Technology' %></span>
+      </span>
+      <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+        <% itensNavbar.forEach((m) => { %>
+          <div class="btn-group btn-group-sm" role="group">
+            <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= Number(itemEdit.id) === Number(m.id) ? 'btn-primary' : 'btn-outline-secondary' %>" title="Editar (<%= m.rota %>)">
+              <%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %>
+            </a>
+            <% if (podeEditarMenu) { %>
+              <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este item?')">
+                <button type="submit" class="btn btn-sm btn-outline-danger px-1" title="Excluir">X</button>
+              </form>
+            <% } %>
+          </div>
+        <% }); %>
+        <div id="previewItemRascunho" class="d-none border border-primary rounded px-2 py-1 bg-primary-subtle">
+          <span class="nav-link px-2 fw-semibold"></span>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
 
 <div class="row g-3">
   <div class="col-lg-5">
@@ -13,7 +77,7 @@
       <div class="card-header bg-primary text-white fw-semibold d-flex justify-content-between align-items-center">
         <span><%= itemEdit.id ? `Editar Item #${itemEdit.id}` : 'Novo Item de Menu' %></span>
         <% if (itemEdit.id) { %>
-          <a href="/empresa?aba=menus&novoMenu=1" class="btn btn-sm btn-light text-dark">+ Novo</a>
+          <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1" class="btn btn-sm btn-light text-dark">+ Novo</a>
         <% } %>
       </div>
       <div class="card-body">
@@ -93,7 +157,7 @@
 
             <% if (podeEditarMenu) { %>
               <div class="d-flex justify-content-end gap-2 mt-3">
-                <a href="/empresa?aba=menus" class="btn btn-sm btn-outline-secondary">Limpar</a>
+                <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>" class="btn btn-sm btn-outline-secondary">Limpar</a>
                 <button type="submit" class="btn btn-sm btn-success fw-semibold">💾 Salvar Item de Menu</button>
               </div>
             <% } %>
@@ -138,11 +202,11 @@
                   <% if (podeEditarMenu) { %>
                     <td class="text-end pe-2">
                       <div class="d-inline-flex gap-1">
-                        <a href="/empresa?aba=menus&menuId=<%= m.id %>" class="btn btn-xs btn-outline-primary py-0 px-2">Editar</a>
+                        <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-xs btn-outline-primary py-0 px-2">Editar</a>
                         <form method="post" action="/empresa/menus/<%= m.id %>/toggle" class="d-inline">
                           <button type="submit" class="btn btn-xs btn-outline-warning py-0 px-2"><%= m.ativo ? 'Off' : 'On' %></button>
                         </form>
-                        <% if (String(m.codigoUnico || '').startsWith('custom_')) { %>
+                        <% if (true) { %>
                           <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline">
                             <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2">X</button>
                           </form>
@@ -159,3 +223,4 @@
     </div>
   </div>
 </div>
+<script src="/core/js/aba-menus-preview.js" defer></script>

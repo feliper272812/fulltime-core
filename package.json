@@ -1,33 +1,14 @@
 {
-  "name": "fulltime-core",
-  "version": "1.1.0",
-  "description": "Nucleo OOP compartilhado do ecossistema FullTime",
-  "main": "index.js",
-  "type": "commonjs",
-  "exports": {
-    ".": "./index.js",
-    "./server": "./src/FullTimeServer.js",
-    "./FullTimeServer": "./src/FullTimeServer.js",
-    "./core/FullTimeServer": "./src/FullTimeServer.js",
-    "./middlewares": "./middlewares/permissoesMiddleware.js",
-    "./utils/shared": "./private/js/shared.js",
-    "./utils/password": "./private/js/password-utils.js",
-    "./utils/session-secret": "./private/js/session-secret.js",
-    "./utils/empresa": "./private/js/empresa-config.js",
-    "./utils/temas": "./private/js/temas-config.js",
-    "./routes/graphql": "./routes/graphqlRoutes.js",
-    "./routes/ax": "./routes/axRoutes.js",
-    "./routes/empresa": "./routes/empresa.js",
-    "./routes/usuarios": "./routes/usuarios.js",
-    "./public/*": "./public/*",
-    "./views/*": "./views/*",
-    "./cli/*": "./scripts/*"
-  },
-  "author": "Felipe Rodrigues - FullTime Technology",
-  "license": "AGPL-3.0-or-later",
-  "scripts": {
-    "audit:arch": "node scripts/audit-arch.js",
-    "test:smoke": "node scripts/test-smoke.js",
-    "novo:modulo": "node scripts/novo-modulo.js"
-  }
+    "name":  "@fulltime/core",
+    "version":  "1.1.0",
+    "description":  "Nucleo OOP compartilhado do ecossistema FullTime",
+    "main":  "index.js",
+    "type":  "commonjs",
+    "author":  "Felipe Rodrigues - FullTime Technology",
+    "license":  "AGPL-3.0-or-later",
+    "scripts":  {
+                    "audit:arch":  "node scripts/audit-arch.js",
+                    "test:smoke":  "node scripts/test-smoke.js",
+                    "novo:modulo":  "node scripts/novo-modulo.js"
+                }
 }

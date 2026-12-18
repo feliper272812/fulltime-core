@@ -406,6 +406,9 @@ class FullTimeServer {
     await this._configurarSessaoELocals();
     this._registrarRotasComuns();
     this.registerRoutes(this.app);
+    const { notFoundHandler, createGlobalErrorHandler } = this._requireModulo('private/js/error-handler');
+    this.app.use(notFoundHandler);
+    this.app.use(createGlobalErrorHandler(this.logger));
 
     return new Promise((resolve) => {
       this.server = this.app.listen(this.port, this.host, () => {

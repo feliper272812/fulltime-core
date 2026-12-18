@@ -1,25 +1,47 @@
 # ==============================================================================
-# Arquivo: .clinerules
-# Título: Regras de Arquitetura e Padrões de Código - FullTime Technology
-# Tecnologias: Node.js, Express.js, EJS, MySQL, Bootstrap 5.3, ES6+
+# Arquivo: .clinerules / .github/copilot-instructions.md (Monorepo Raiz)
+# Título: Governança Unificada de IA, Arquitetura Hub-and-Spoke e Padrões FullTime
+# Tecnologias: Node.js, Express 5, EJS, MySQL, Bootstrap 5.3, ES6+, npm workspaces
 # Temas: Light, Dark, Auto
 # Autor: Felipe Rodrigues - FullTime Technology
 # ==============================================================================
 
-## 1. Integridade e Cabeçalho
-- NUNCA trunque, omita ou resuma trechos de código-fonte (proibido usar "// ... resto do código").
-- Inclua sempre o bloco de cabeçalho padrão contendo: caminho do arquivo, descrição/título, tecnologias, temas (Light, Dark, Auto) e autor (Felipe Rodrigues - FullTime Technology).
-- Não modifique código de forma autônoma fora do escopo solicitado sem apresentar opções explícitas antes.
+## 1. Heurística de Percepção de Contexto (MCP vs. Agent Skills)
+Antes de agir, classifique a natureza da tarefa para escolher o mecanismo adequado:
+- **Acionar Ferramentas MCP (`filesystem`, `git`, `memory`, `fetch`) quando:**
+  - Precisar inspecionar o estado atual de arquivos entre múltiplos pacotes (`fulltime-core` <-> satélites) ou ler `C:/Projetos/PENDENCIAS.txt`.
+  - Precisar verificar histórico Git, branches, diffs ou persistir decisões arquiteturais na memória (`memory`).
+  - Precisar validar schemas reais ou consultar documentação externa via `fetch`.
+- **Aplicar Agent Skills (`.github/skills/*/SKILL.md`) quando:**
+  - A tarefa envolver padrões estruturais determinísticos já codificados (ex.: `criar-modulo-crud`, `padrao-cabecalho-ejs`, `auditar-permissoes-fulltime`, `padrao-documentacao-e-comentarios`, `smart-search-fulltime`, `escopo-pdv`).
+  - O fluxo exigir protocolos operacionais sequenciais (ex.: `backup-seguro-fulltime` antes de edições em lote, `distribuir-usb-fulltime`, `release-multi-repo-fulltime`).
 
-## 2. Arquitetura Backend e Banco de Dados
-- Estenda a classe base `FullTimeServer` do núcleo compartilhado `fulltime-core`.
-- Utilize MySQL (`fulltime_db`) em vez de arquivos `.json` para persistência de dados, sempre com queries parametrizadas (`?`).
-- Mantenha compatibilidade portátil entre Windows (`C:\Projetos` / `D:\dev`), Linux (Debian/MATE) e Android (Termux).
+## 2. Crítico Arquitetural (DRY vs. Resiliência e Failover)
+Atue como revisor arquitetural rigoroso antes de escrever ou duplicar código:
+- **Combate à Duplicação Desnecessária (DRY no `@fulltime/core`):**
+  - Nunca recrie middlewares, helpers de validação, schemas base, partials de layout (`head`, `nav-sistema`, `footer`, `scripts`) ou regras de negócio compartilhadas dentro dos satélites (`fulltime-ERP`, `fulltime-apps`, `fulltime-node`).
+  - Importe sempre via pacote do workspace `@fulltime/core` (`npm workspaces`).
+  - Satélites **nunca** importam arquivos diretamente de outros satélites (isolamento estrito Hub-and-Spoke).
+- **Preservação de Redundância para Resiliência (NÃO remover como "duplicata"):**
+  - Diferencie duplicação de código de **redundância arquitetural intencional** voltada a disponibilidade e tolerância a falhas:
+    - Instâncias paralelas no cluster Node (`3001`–`3064`) balanceadas pelo NGINX (`ip_hash`, `max_fails=3`).
+    - Página estática de contingência (`public/503.html`) e fallbacks offline.
+    - Espelhamento validado por SHA-256 (`sincronizar_pendrive.bat`) entre armazenamento local (`C:\Projetos`) e mídia portátil (`D:\dev`).
 
-## 3. Frontend, Sintaxe e Multiplataforma
-- Utilize apenas JavaScript ES6+ (`const` e `let`; é proibido o uso de `var`).
-- Preserve integralmente os links oficiais do Bootstrap 5.3 e os ícones padrão do sistema.
-- Centralize ouvintes de eventos DOM no barramento `FTDomBus` (`ft-dom-events.js`), evitando `addEventListener` soltos nas views.
-- Salve todos os scripts `.sh` obrigatoriamente em UTF-8 sem BOM com terminação de linha LF (`\n`).
-## Padrao Documental e Comentarios Estruturais
-- Seguir .github/skills/padrao-documentacao-e-comentarios/SKILL.md: termos tecnicos em Markdown no formato **Portugues (Ingles)** + *O que e e o que significa* + *Como implementamos no FullTime* (ulltime-core = Hub; satelites = Spokes), e arquivos .js organizados com secoes comentadas // === ... ===.
+## 3. Integridade, Cabeçalho e Escopo
+- **Zero Truncamento:** NUNCA trunque, omita ou resuma código-fonte (`// ... resto do código` é estritamente proibido).
+- **Cabeçalho Obrigatório:** Todo arquivo novo ou refatorado deve conter caminho, descrição, tecnologias, temas (`Light, Dark, Auto`) e autor (`Felipe Rodrigues - FullTime Technology`).
+- **Isolamento de PDV (`escopo-pdv`):** Nunca altere arquivos ligados ao PDV sem perguntar explicitamente antes.
+- **Backup Preventivo:** Sempre crie snapshot em `.tmp-backups/` antes de modificações em lote e valide com `node --check`.
+
+## 4. Padrões Técnicos (Backend, Frontend e Multiplataforma)
+- **Backend:** Estenda `FullTimeServer` (`@fulltime/core`). Use MySQL (`fulltime_db`) com queries parametrizadas (`?`).
+- **Frontend:** JavaScript ES6+ (`const`/`let`, proibido `var`). Eventos DOM centralizados em `FTDomBus` (`data-ft-*`, proibido `onclick=` inline ou `addEventListener` solto). Zero cores hard-coded em EJS/CSS (usar variáveis Bootstrap 5.3 alimentadas por `temas_sistema`).
+- **Multiplataforma:** Scripts `.sh` obrigatoriamente em UTF-8 sem BOM com quebra de linha LF (`\n`).
+- **Documentação:** Seguir `padrao-documentacao-e-comentarios` (**Português (Inglês)** + *O que é* + *Como implementamos no FullTime*).
+
+
+## 5. Compatibilidade Estrita de Terminal (PowerShell, Linux Bash e Android Termux)
+- **Proibido Inline Complexo:** Nunca passe blocos multilinhas com aspas, crases ou HTML dentro de `node -e` ou `bash -c`. Grave sempre um arquivo temporário (ex.: `_tmp_script.js`), execute com `node` e apague em seguida.
+- **Windows (PowerShell):** Grave arquivos em UTF-8 sem BOM usando `[System.IO.File]::WriteAllText` com `UTF8Encoding($false)`.
+- **Unix / Linux / Android Termux:** Use heredoc com delimitador entre aspas simples (`cat << 'EOF' > arquivo`), terminação de linha `LF` (`\n`), `chmod +x` e resolução dinâmica de diretório (`BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"`) respeitando `$PREFIX`.
