@@ -7,6 +7,7 @@
     "author":  "Felipe Rodrigues - FullTime Technology",
     "license":  "AGPL-3.0-or-later",
     "scripts":  {
+    "test": "node --test test/*.test.js",
                     "audit:arch":  "node scripts/audit-arch.js",
                     "test:smoke":  "node scripts/test-smoke.js",
                     "novo:modulo":  "node scripts/novo-modulo.js"
