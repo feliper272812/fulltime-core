@@ -67,6 +67,7 @@ async function obterMenusPorContexto(conexao, { modoProjeto = 'erp', contextoAti
   const ctx = String(contextoAtivo || (modo === 'apps' ? 'apps' : 'erp')).toLowerCase();
 
   const filtrados = todos.filter((item) => {
+    if (ctx === 'pdv' && item.codigoUnico === 'nav_inicio') return false;
     const matchProjeto = item.projeto === 'todos' || item.projeto === modo;
     const matchContexto = item.contexto === 'todos' || item.contexto === ctx;
     return matchProjeto && matchContexto;

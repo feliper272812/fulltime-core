@@ -354,7 +354,7 @@ class FullTimeServer {
         const { obterMenusPorContexto } = this._requireModulo('private/js/menu-config');
         const pastaSat = path.basename(this.rootDir).toLowerCase();
         const modoProjeto = (this.app.locals.navConfig && this.app.locals.navConfig.modo)
-          || (pastaSat === 'fulltime-apps' ? 'apps' : (pastaSat === 'fulltime-node' ? 'suite' : 'erp'));
+          || (pastaSat === 'fulltime-apps' ? 'apps' : (pastaSat === 'fulltime-node' ? 'suite' : (pastaSat === 'fulltime-pdv' ? 'pdv' : 'erp')));
 
         if (req.query && (req.query.contexto === 'erp' || req.query.contexto === 'apps')) {
           req.session.navContexto = req.query.contexto;
