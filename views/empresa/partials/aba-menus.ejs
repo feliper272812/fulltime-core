@@ -23,6 +23,7 @@
 
   const itensNavbar = listaMenus.filter((m) => m.ativo && (m.localizacao || 'navbar_principal') === 'navbar_principal');
   const empresaPrev = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {};
+  const classeNavbarTema = (typeof locals !== 'undefined' && locals.classeNavbar) ? locals.classeNavbar : 'bg-success navbar-dark';
 %>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -31,46 +32,48 @@
     <span class="text-body-secondary small">Exibindo exclusivamente os itens da barra de navegação deste contexto.</span>
   </div>
   <div class="btn-group btn-group-sm" role="group">
-    <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=erp" class="btn <%= contextoAtivoNav === 'erp' ? 'btn-primary' : 'btn-outline-secondary' %>">Nav ERP</a>
-    <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=apps" class="btn <%= contextoAtivoNav === 'apps' ? 'btn-success' : 'btn-outline-secondary' %>">Nav Apps</a>
-    <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=pdv" class="btn <%= contextoAtivoNav === 'pdv' ? 'btn-warning text-dark' : 'btn-outline-secondary' %>">Nav PDV</a>
+    <a href="/empresa?aba=menus&contexto=erp" class="btn <%= contextoAtivoNav === 'erp' ? 'btn-primary fw-semibold' : 'btn-outline-primary' %>">Nav ERP</a>
+    <a href="/empresa?aba=menus&contexto=apps" class="btn <%= contextoAtivoNav === 'apps' ? 'btn-success fw-semibold' : 'btn-outline-success' %>">Nav Apps</a>
+    <a href="/empresa?aba=menus&contexto=pdv" class="btn <%= contextoAtivoNav === 'pdv' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-warning' %>">Nav PDV</a>
   </div>
 </div>
 
 <div class="card shadow-sm border-0 card-custom mb-3">
-  <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
-    <span>Pré-visualização ao Vivo — <%= infoCtx.nome %></span>
+  <div class="card-header bg-body-secondary fw-semibold d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <span>Pré-visualização ao Vivo — <%= infoCtx.nome %></span>
+      <span id="previewItemRascunho" class="small fw-bold text-danger ps-3 border-start border-secondary-subtle <%= (itemEdit.rotulo || itemEdit.rota) ? '' : 'd-none' %>">
+        <%= itemEdit.id ? `Editando #${itemEdit.id}: ` : 'Novo: ' %><%= itemEdit.icone ? itemEdit.icone + ' ' : '' %><%= itemEdit.rotulo || '' %>
+      </span>
+    </div>
     <% if (podeEditarMenu) { %>
-      <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=<%= contextoAtivoNav %>&novoMenu=1" class="btn btn-sm btn-success fw-semibold">+ Novo Item</a>
+      <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1" class="btn btn-sm btn-success fw-semibold">+ Novo Item</a>
     <% } %>
   </div>
   <div class="card-body bg-body-tertiary p-3">
-    <nav class="navbar navbar-expand-lg rounded border bg-body px-3 py-2 shadow-sm">
-      <span class="navbar-brand fw-bold d-flex align-items-center gap-2 me-3 fs-6">
+    <nav id="previewNavbarBarra" class="navbar navbar-expand-lg rounded px-3 py-2 shadow-sm <%= classeNavbarTema %>">
+      <span class="navbar-brand fw-bold d-flex align-items-center gap-2 me-3 fs-6 text-white">
         <img src="<%= empresaPrev.logotipoSistema || '/images/Logotipos/logob-1-transparente.png' %>" alt="Logo" width="24" height="24" class="rounded">
         <span><%= empresaPrev.nomeFantasia || 'FullTime Technology' %></span>
       </span>
       <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
         <% itensNavbar.forEach((m) => { %>
+          <% const itemSelecionado = Number(itemEdit.id) === Number(m.id); %>
           <div class="btn-group btn-group-sm" role="group">
-            <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= Number(itemEdit.id) === Number(m.id) ? 'btn-primary' : 'btn-outline-secondary' %>" title="Editar (<%= m.rota %>)">
+            <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-dark fw-semibold' : 'btn-outline-light' %>" title="Editar (<%= m.rota %>)">
               <%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %>
             </a>
             <% if (podeEditarMenu) { %>
               <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este item?')">
-                <button type="submit" class="btn btn-sm btn-outline-danger px-1" title="Excluir">X</button>
+                <button type="submit" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-danger fw-bold' : 'btn-outline-light' %> px-2" title="Excluir">×</button>
               </form>
             <% } %>
           </div>
         <% }); %>
-        <div id="previewItemRascunho" class="d-none border border-primary rounded px-2 py-1 bg-primary-subtle">
-          <span class="nav-link px-2 fw-semibold"></span>
-        </div>
       </div>
     </nav>
   </div>
 </div>
-
 <div class="row g-3">
   <div class="col-lg-5">
     <div class="card shadow-sm border-0 card-custom">
