@@ -93,7 +93,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
 
     res.render('empresa/configEmpresa', {
       pageTitle: 'Configurações da Empresa',
-      empresas, temas, temaEdicao, menus, menuEdicao, departamentosSistema: DEPARTAMENTOS_SISTEMA, abaAtiva,
+      empresas, temas, temaEdicao, menus, menuEdicao, departamentosSistema: DEPARTAMENTOS_SISTEMA, abaAtiva, modoEditar: req.query.editar === '1', novoMenu: req.query.novoMenu === '1', modoEditar: req.query.editar === '1', novoMenu: req.query.novoMenu === '1',
       empresaAtiva,
       empresaEdicao,
       estados: ESTADOS,
@@ -111,6 +111,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
       estados: ESTADOS,
       logotiposDisponiveis: listarLogotiposHost(),
       modoNovo: false,
+      modoEditar: req.query.editar === '1',
       sucesso: '',
       erro: `Erro ao carregar dados da empresa: ${err.message}`
     });

@@ -58,18 +58,30 @@
 
   <%- include('../partials/navbar') %>
   <%
-    const usuarioAtualEmp = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
-    const perfilAtualEmp = usuarioAtualEmp ? (usuarioAtualEmp.perfil || 'admin') : 'admin';
+    const usuarioAtualEmp = (typeof usuario !== 'undefined' && usuario) ? usuario : ((typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : ((typeof locals !== 'undefined' && locals.usuario) ? locals.usuario : null));
+    const perfilAtualEmp = String((usuarioAtualEmp && (usuarioAtualEmp.perfil || usuarioAtualEmp.role || usuarioAtualEmp.tipo)) || '').toLowerCase();
+    const ehAdminEmpresa = perfilAtualEmp === 'admin' || perfilAtualEmp === 'administrador';
 
-    const checarPermissaoEmpresa = (acao) => {
-      if (typeof temPermissao === 'function') return temPermissao('empresa', acao);
-      return perfilAtualEmp === 'admin';
-    };
+    const podeCriarEmpresa = ehAdminEmpresa;
+    const podeEditarEmpresa = ehAdminEmpresa;
+    const isModoNovo = Boolean(typeof modoNovo !== 'undefined' && modoNovo) && podeCriarEmpresa;
+    const isModoEditar = Boolean((typeof modoEditar !== 'undefined' && modoEditar) || (typeof locals !== 'undefined' && locals.modoEditar)) && podeEditarEmpresa;
+    const modoEdicaoAtivo = isModoNovo || isModoEditar;
+    const podeSalvarEmpresa = modoEdicaoAtivo && (isModoNovo ? podeCriarEmpresa : podeEditarEmpresa);
 
-    const podeCriarEmpresa = checarPermissaoEmpresa('criar');
-    const podeEditarEmpresa = checarPermissaoEmpresa('editar');
-    const isModoNovo = Boolean(typeof modoNovo !== 'undefined' && modoNovo);
-    const podeSalvarEmpresa = isModoNovo ? podeCriarEmpresa : podeEditarEmpresa;
+    const abaAtivaEmp = (typeof abaAtiva !== 'undefined' && abaAtiva) ? abaAtiva : 'dados';
+    const ctxMenuAtual = (typeof locals !== 'undefined' && locals.navContextoAtual) ? locals.navContextoAtual : 'erp';
+    const listaMenusCfg = (typeof menus !== 'undefined' && Array.isArray(menus)) ? menus : [];
+    const primeiroMenuCtx = listaMenusCfg
+      .filter((m) => m.ativo && (m.localizacao || 'navbar_principal') === 'navbar_principal')
+      .sort((a, b) => Number(a.ordem || 100) - Number(b.ordem || 100))[0];
+    const menuFocoId = (typeof menuEdicao !== 'undefined' && menuEdicao && menuEdicao.id)
+      ? menuEdicao.id
+      : (primeiroMenuCtx ? primeiroMenuCtx.id : '');
+    const linkEditarFoco = abaAtivaEmp === 'menus'
+      ? ('/empresa?aba=menus&contexto=' + encodeURIComponent(ctxMenuAtual) + (menuFocoId ? '&menuId=' + encodeURIComponent(menuFocoId) : '') + '&editar=1')
+      : ('/empresa?aba=' + encodeURIComponent(abaAtivaEmp) + '&editar=1');
+    const formAlvoSalvar = abaAtivaEmp === 'menus' ? 'formConfigMenu' : 'formConfigEmpresa';
 
     const sucessoMsg = (typeof sucesso !== 'undefined' && sucesso) ? sucesso : null;
     const erroMsg = (typeof erro !== 'undefined' && erro) ? erro : null;
@@ -92,8 +104,9 @@
           departamento: 'empresa',
           sticky: false,
           acoes: [
-            { tipo: 'link', texto: 'Nova Empresa', icone: '🆕', classe: 'btn-success', href: '/empresa?novo=1', permissao: 'criar' },
-            { tipo: 'submit', texto: 'Salvar', icone: '💾', classe: 'btn-primary', form: 'formConfigEmpresa', permissao: isModoNovo ? 'criar' : 'editar' },
+            ...(podeCriarEmpresa ? [{ tipo: 'link', texto: 'Nova Empresa', icone: '🆕', classe: 'btn-success', href: '/empresa?novo=1' }] : []),
+            ...(podeSalvarEmpresa ? [{ tipo: 'submit', texto: 'Salvar', icone: '💾', classe: 'btn-primary', form: formAlvoSalvar }] : []),
+            ...(podeEditarEmpresa && !modoEdicaoAtivo ? [{ tipo: 'link', texto: 'Editar', icone: '✏️', classe: 'btn-warning text-dark fw-semibold', href: linkEditarFoco }] : []),
             { tipo: 'link', texto: 'Retaguarda', icone: '←', classe: 'btn-outline-secondary', href: '/retaguarda' }
           ],
           total: listaEmpresas.length,
@@ -133,7 +146,7 @@
         <% if (abaSelecionada === 'about') { %>
           <%- include('./partials/aba-about') %>
         <% } else if (abaSelecionada === 'menus') { %>
-          <%- include('./partials/aba-menus') %>
+          <%- include('./partials/aba-menus', { podeEditarEmpresa, modoEdicaoAtivo, abaAtiva: abaAtivaEmp }) %>
         <% } else if (abaSelecionada === 'temas') { %>
           <%- include('./partials/aba-temas') %>
         <% } else { %>

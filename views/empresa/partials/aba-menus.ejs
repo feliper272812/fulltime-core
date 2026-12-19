@@ -1,40 +1,59 @@
 <%
   const todosMenus = (typeof menus !== 'undefined' && Array.isArray(menus)) ? menus : [];
-  const itemEdit = (typeof menuEdicao !== 'undefined' && menuEdicao) ? menuEdicao : {};
   const depsMenu = (typeof departamentosSistema !== 'undefined' && Array.isArray(departamentosSistema)) ? departamentosSistema : [];
-  const podeEditarMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa);
+  const ehAdminMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa);
+  const isNovoMenuFlag = Boolean(typeof locals !== 'undefined' && locals.novoMenu);
+  const podeEditarMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa) && Boolean((typeof modoEdicaoAtivo !== 'undefined' && modoEdicaoAtivo) || (typeof locals !== 'undefined' && locals.novoMenu));
 
   const ctxBruto = String((typeof locals !== 'undefined' && locals.navContextoAtual) ? locals.navContextoAtual : 'erp').toLowerCase();
-  const contextoAtivoNav = ['erp', 'apps', 'pdv'].includes(ctxBruto) ? ctxBruto : 'erp';
+  const contextoAtivoNav = ['todos', 'erp', 'apps', 'pdv'].includes(ctxBruto) ? ctxBruto : 'erp';
+
   const mapaCtx = {
-    erp: { nome: 'FullTime ERP', badge: 'text-bg-primary' },
-    apps: { nome: 'FullTime Apps', badge: 'text-bg-success' },
-    pdv: { nome: 'FullTime PDV', badge: 'text-bg-warning text-dark' }
+    todos: { nome: 'FullTime Node', badge: 'text-bg-secondary' },
+    erp:   { nome: 'FullTime ERP', badge: 'text-bg-primary' },
+    apps:  { nome: 'FullTime Apps', badge: 'text-bg-success' },
+    pdv:   { nome: 'FullTime PDV', badge: 'text-bg-warning text-dark' }
   };
   const infoCtx = mapaCtx[contextoAtivoNav];
+
+  const pertenceAoContexto = (m) => {
+    const c = String(m.contexto || 'todos').toLowerCase();
+    const p = String(m.projeto || 'todos').toLowerCase();
+    if (contextoAtivoNav === 'todos') return c === 'todos' || p === 'suite';
+    if (c === 'todos') return true;
+    return c === contextoAtivoNav || p === contextoAtivoNav;
+  };
 
   const listaMenus = todosMenus
     .filter((m) => {
       const c = String(m.contexto || 'todos').toLowerCase();
       const p = String(m.projeto || 'todos').toLowerCase();
+      if (contextoAtivoNav === 'todos') return c === 'todos' || p === 'suite';
       return (c === contextoAtivoNav || c === 'todos') && (p === contextoAtivoNav || p === 'todos' || p === 'suite');
     })
     .sort((a, b) => Number(a.ordem || 100) - Number(b.ordem || 100));
 
   const itensNavbar = listaMenus.filter((m) => m.ativo && (m.localizacao || 'navbar_principal') === 'navbar_principal');
+
+  const itemEdit = isNovoMenuFlag
+    ? {}
+    : ((typeof menuEdicao !== 'undefined' && menuEdicao) ? menuEdicao : (itensNavbar[0] || listaMenus[0] || {}));
+
   const empresaPrev = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {};
   const classeNavbarTema = (typeof locals !== 'undefined' && locals.classeNavbar) ? locals.classeNavbar : 'bg-success navbar-dark';
+  const contextoFormDefault = itemEdit.contexto || contextoAtivoNav;
+  const projetoFormDefault = itemEdit.projeto || (contextoAtivoNav === 'todos' ? 'todos' : contextoAtivoNav);
 %>
-
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <span class="badge <%= infoCtx.badge %> me-1">Contexto Ativo: <%= infoCtx.nome %></span>
-    <span class="text-body-secondary small">Exibindo exclusivamente os itens da barra de navegação deste contexto.</span>
+    <span class="text-body-secondary small">Ações habilitadas apenas para itens exclusivos deste contexto.</span>
   </div>
   <div class="btn-group btn-group-sm" role="group">
-    <a href="/empresa?aba=menus&contexto=erp" class="btn <%= contextoAtivoNav === 'erp' ? 'btn-primary fw-semibold' : 'btn-outline-primary' %>">Nav ERP</a>
-    <a href="/empresa?aba=menus&contexto=apps" class="btn <%= contextoAtivoNav === 'apps' ? 'btn-success fw-semibold' : 'btn-outline-success' %>">Nav Apps</a>
-    <a href="/empresa?aba=menus&contexto=pdv" class="btn <%= contextoAtivoNav === 'pdv' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-warning' %>">Nav PDV</a>
+    <a href="/empresa?aba=menus&contexto=todos" class="btn <%= contextoAtivoNav === 'todos' ? 'btn-secondary fw-semibold' : 'btn-outline-secondary' %>">Node</a>
+    <a href="/empresa?aba=menus&contexto=erp" class="btn <%= contextoAtivoNav === 'erp' ? 'btn-primary fw-semibold' : 'btn-outline-secondary' %>">Nav ERP</a>
+    <a href="/empresa?aba=menus&contexto=apps" class="btn <%= contextoAtivoNav === 'apps' ? 'btn-success fw-semibold' : 'btn-outline-secondary' %>">Nav Apps</a>
+    <a href="/empresa?aba=menus&contexto=pdv" class="btn <%= contextoAtivoNav === 'pdv' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary' %>">Nav PDV</a>
   </div>
 </div>
 
@@ -58,17 +77,24 @@
       </span>
       <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
         <% itensNavbar.forEach((m) => { %>
+          <% const ehProprio = pertenceAoContexto(m); %>
           <% const itemSelecionado = Number(itemEdit.id) === Number(m.id); %>
-          <div class="btn-group btn-group-sm" role="group">
-            <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-dark fw-semibold' : 'btn-outline-light' %>" title="Editar (<%= m.rota %>)">
+          <% if (ehProprio) { %>
+            <div class="btn-group btn-group-sm" role="group">
+              <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-dark fw-semibold' : 'btn-outline-light' %>" title="Editar (<%= m.rota %>)">
+                <%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %>
+              </a>
+              <% if (podeEditarMenu) { %>
+                <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este item?')">
+                  <button type="submit" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-danger fw-bold' : 'btn-outline-light' %> px-2" title="Excluir">×</button>
+                </form>
+              <% } %>
+            </div>
+          <% } else { %>
+            <span class="btn btn-sm btn-outline-light opacity-75 disabled" title="Item Global Herdado (edite na aba Node)">
               <%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %>
-            </a>
-            <% if (podeEditarMenu) { %>
-              <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este item?')">
-                <button type="submit" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-danger fw-bold' : 'btn-outline-light' %> px-2" title="Excluir">×</button>
-              </form>
-            <% } %>
-          </div>
+            </span>
+          <% } %>
         <% }); %>
       </div>
     </nav>
@@ -84,7 +110,7 @@
         <% } %>
       </div>
       <div class="card-body">
-        <form id="formConfigMenu" method="post" action="/empresa/menus/salvar" autocomplete="off">
+        <form id="formConfigMenu" method="post" action="/empresa/menus/salvar" autocomplete="off" onsubmit="return window.confirmarEnvioMenuCritico();">
           <fieldset <%= !podeEditarMenu ? 'disabled' : '' %> class="border-0 p-0 m-0">
             <input type="hidden" name="id" value="<%= itemEdit.id || '' %>">
 
@@ -115,7 +141,7 @@
                 <label class="form-label small fw-semibold" for="menuProjeto">Projeto Alvo</label>
                 <select id="menuProjeto" name="projeto" class="form-select form-select-sm">
                   <% [['todos','Todos os Projetos'],['erp','Apenas ERP'],['apps','Apenas Apps'],['suite','Apenas Suíte (Node)'],['pdv','Apenas PDV']].forEach(([v,t]) => { %>
-                    <option value="<%= v %>" <%= (itemEdit.projeto || 'todos') === v ? 'selected' : '' %>><%= t %></option>
+                    <option value="<%= v %>" <%= projetoFormDefault === v ? 'selected' : '' %>><%= t %></option>
                   <% }); %>
                 </select>
               </div>
@@ -123,7 +149,7 @@
                 <label class="form-label small fw-semibold" for="menuContexto">Contexto de Visão</label>
                 <select id="menuContexto" name="contexto" class="form-select form-select-sm">
                   <% [['todos','Todos os Contextos'],['erp','Contexto ERP'],['apps','Contexto Apps'],['pdv','Contexto PDV']].forEach(([v,t]) => { %>
-                    <option value="<%= v %>" <%= (itemEdit.contexto || 'todos') === v ? 'selected' : '' %>><%= t %></option>
+                    <option value="<%= v %>" <%= contextoFormDefault === v ? 'selected' : '' %>><%= t %></option>
                   <% }); %>
                 </select>
               </div>
@@ -189,6 +215,7 @@
             </thead>
             <tbody>
               <% listaMenus.forEach((m) => { %>
+                <% const ehProprioLinha = pertenceAoContexto(m); %>
                 <tr class="<%= m.ativo ? '' : 'table-secondary text-muted' %>">
                   <td class="ps-2 small fw-bold"><%= m.ordem %></td>
                   <td>
@@ -197,24 +224,32 @@
                   </td>
                   <td class="small">
                     <span class="badge text-bg-info text-dark"><%= m.localizacao %></span>
-                    <span class="badge text-bg-secondary"><%= m.projeto %>/<%= m.contexto %></span>
+                    <span class="badge <%= ehProprioLinha ? 'text-bg-primary' : 'text-bg-secondary' %>">
+                      <%= ehProprioLinha ? `${m.projeto}/${m.contexto}` : 'Herdado (Node)' %>
+                    </span>
                   </td>
                   <td>
                     <span class="badge <%= m.ativo ? 'bg-success' : 'text-bg-secondary' %>"><%= m.ativo ? 'Ativo' : 'Inativo' %></span>
                   </td>
                   <% if (podeEditarMenu) { %>
                     <td class="text-end pe-2">
-                      <div class="d-inline-flex gap-1">
-                        <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-xs btn-outline-primary py-0 px-2">Editar</a>
-                        <form method="post" action="/empresa/menus/<%= m.id %>/toggle" class="d-inline">
-                          <button type="submit" class="btn btn-xs btn-outline-warning py-0 px-2"><%= m.ativo ? 'Off' : 'On' %></button>
-                        </form>
-                        <% if (true) { %>
-                          <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline">
+                      <% if (ehProprioLinha) { %>
+                        <div class="d-inline-flex gap-1">
+                          <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-xs btn-outline-primary py-0 px-2">Editar</a>
+                          <form method="post" action="/empresa/menus/<%= m.id %>/toggle" class="d-inline">
+                            <button type="submit" class="btn btn-xs btn-outline-warning py-0 px-2"><%= m.ativo ? 'Off' : 'On' %></button>
+                          </form>
+                          <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este item?')">
                             <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2">X</button>
                           </form>
-                        <% } %>
-                      </div>
+                        </div>
+                      <% } else { %>
+                        <div class="d-inline-flex gap-1" title="Item global herdado — gerencie na aba Node">
+                          <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" disabled>Editar</button>
+                          <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" disabled><%= m.ativo ? 'Off' : 'On' %></button>
+                          <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" disabled>X</button>
+                        </div>
+                      <% } %>
                     </td>
                   <% } %>
                 </tr>

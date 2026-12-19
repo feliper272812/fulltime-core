@@ -1,7 +1,7 @@
 /* =========================================================
    ARQUIVO: fulltime-core/public/js/aba-menus-preview.js
-   DESCRIÇÃO: Pré-visualização visual ao vivo da barra de navegação na gestão de menus (FTDomBus)
-   TECNOLOGIAS: JavaScript ES6+, Bootstrap 5.3, FTDomBus
+   DESCRIÇÃO: Pré-visualização ao vivo e controle de alterações na gestão de menus (FTDom)
+   TECNOLOGIAS: JavaScript ES6+, Bootstrap 5.3, FTDom
    TEMAS: Light, Dark, Auto
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
@@ -16,6 +16,16 @@ const MAPA_CORES_LABEL = {
 
 const CAMPOS_MONITORADOS = new Set(['menuRotulo', 'menuIcone', 'menuRota', 'menuEstilo', 'menuLocalizacao']);
 const CLASSES_FUNDO_NAV = ['bg-success', 'bg-primary', 'bg-dark', 'bg-secondary', 'bg-info', 'bg-warning', 'bg-danger', 'bg-body-tertiary'];
+
+let formularioMenuAlterado = false;
+
+window.confirmarEnvioMenuCritico = function confirmarEnvioMenuCritico() {
+  const ok = window.confirm('Tem certeza que deseja salvar esta alteração?');
+  if (ok) {
+    formularioMenuAlterado = false;
+  }
+  return ok;
+};
 
 function sincronizarCorNavbarComTema() {
   const barraPreview = document.getElementById('previewNavbarBarra');
@@ -56,22 +66,49 @@ function atualizarPreviewAoVivo() {
   labelFoco.title = rota || '/rota';
 }
 
-function tratarEventoFormularioMenu(evento) {
-  const alvoEl = evento && evento.target;
-  if (alvoEl && CAMPOS_MONITORADOS.has(alvoEl.id)) {
-    atualizarPreviewAoVivo();
+function iniciarPluginsPreviewMenu() {
+  if (!window.FTDom || typeof window.FTDom.registrarPlugin !== 'function') {
+    window.setTimeout(iniciarPluginsPreviewMenu, 50);
+    return;
   }
-}
 
-function registrarDelegacaoPreview() {
-  if (window.FTDomBus && typeof window.FTDomBus.on === 'function') {
-    window.FTDomBus.on('input', '#formConfigMenu', tratarEventoFormularioMenu);
-    window.FTDomBus.on('change', '#formConfigMenu', tratarEventoFormularioMenu);
-    window.FTDomBus.on('click', '[data-tema], .dropdown-item', () => {
-      window.setTimeout(sincronizarCorNavbarComTema, 50);
-    });
-  }
+  window.FTDom.registrarPlugin('id', {
+    nome: 'menu-preview-dirty',
+    handle(evento, alvo) {
+      if (evento.type === 'input' && alvo.closest('#formConfigMenu')) {
+        formularioMenuAlterado = true;
+        if (CAMPOS_MONITORADOS.has(alvo.id)) {
+          atualizarPreviewAoVivo();
+        }
+      }
+    }
+  });
+
+  window.FTDom.registrarPlugin('href', {
+    nome: 'menu-guard-navegacao',
+    handle(evento, alvo) {
+      if (evento.type !== 'click' || !formularioMenuAlterado) return;
+      const href = alvo.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+      if (!window.confirm('Você realmente deseja descartar a alteração?')) {
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+      } else {
+        formularioMenuAlterado = false;
+      }
+    }
+  });
+
+  window.FTDom.registrarPlugin('data-tema', {
+    nome: 'menu-preview-tema',
+    handle(evento) {
+      if (evento.type === 'click') {
+        window.setTimeout(sincronizarCorNavbarComTema, 50);
+      }
+    }
+  });
+
   atualizarPreviewAoVivo();
 }
 
-registrarDelegacaoPreview();
+iniciarPluginsPreviewMenu();
