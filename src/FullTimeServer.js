@@ -187,7 +187,7 @@ class FullTimeServer {
     this.app.use(this.express.json({ limit: '25mb' }));
     this.app.use(this.express.static(path.join(this.rootDir, 'public')));
     this.app.use('/imagens', this.express.static(path.join(this.rootDir, 'public', 'images')));
-    if (this.rootDir !== this.coreDir) { this.app.use(this.express.static(path.join(this.coreDir, 'public'))); this.app.use('/imagens', this.express.static(path.join(this.coreDir, 'public', 'images'))); }
+    if (this.rootDir !== this.coreDir) { this.app.use(this.express.static(path.join(this.coreDir, 'public'))); this.app.use('/imagens', this.express.static(path.join(this.coreDir, 'public', 'images'))); this.app.use('/images', this.express.static(path.join(this.rootDir, 'public', 'images'))); this.app.use('/images', this.express.static(path.join(this.coreDir, 'public', 'images'))); }
     this.app.use('/core', this.express.static(path.join(this.coreDir, 'public')));
   }
   async _migrarSenhasUsuarios(conn) {
@@ -366,7 +366,7 @@ class FullTimeServer {
 
         const contextoAtivo = modoProjeto === 'apps'
           ? 'apps'
-          : (modoProjeto === 'erp' ? 'erp' : (req.session.navContexto || 'erp'));
+          : (modoProjeto === 'erp' ? 'erp' : (modoProjeto === 'pdv' ? 'pdv' : (req.session.navContexto || 'erp')));
 
         res.locals.usuarioLogado = req.session.usuario || null;
         res.locals.empresa = await obterEmpresaAtiva(pool);
