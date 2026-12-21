@@ -1,0 +1,47 @@
+<%# ARQUIVO: fulltime-core/views/partials/ui-cad.ejs | Gerador Data-Driven CAD | Autor: Felipe Rodrigues (2026) #%>
+<%
+  const gruposCad = Array.isArray(schema?.camposCadPorGrupo) ? schema.camposCadPorGrupo : [];
+  const dadosCad = (typeof registro !== 'undefined' && registro) ? registro : {};
+%>
+<% gruposCad.forEach(grp => { if (!grp.campos.length) return; %>
+  <div class="border rounded-3 p-3 mb-3 bg-body-tertiary bg-opacity-25">
+    <h5 class="titulo-secao mb-3 pb-2 border-bottom"><%= grp.titulo %></h5>
+    <div class="row g-3">
+      <% grp.campos.forEach(c => { const k = c.viewField || c.campo; const val = dadosCad[k] ?? c.valorPadrao ?? ''; const corSel = k === 'status' ? (String(val) === 'Inativo' ? 'bg-secondary text-warning fw-semibold' : 'bg-secondary text-info fw-semibold') : ''; %>
+        <div class="<%= c.cad.col || 'col-md-6' %>">
+          <label class="form-label <%= c.obrigatorio ? 'fw-semibold' : '' %>" for="<%= k %>"><%= c.rotulo %><%= c.obrigatorio ? ' *' : '' %></label>
+          <% if (c.tipo === 'select') { %>
+            <select id="<%= k %>" name="<%= k %>" class="form-select <%= corSel %>" <%= c.obrigatorio ? 'required' : '' %>>
+              <% (c.opcoes || []).forEach(opt => { %><option value="<%= opt %>" <%= String(val) === String(opt) ? 'selected' : '' %>><%= opt %></option><% }) %>
+            </select>
+          <% } else if (c.tipo === 'textarea') { %>
+            <textarea id="<%= k %>" name="<%= k %>" class="form-control" rows="<%= c.cad.rows || 3 %>"><%= val %></textarea>
+          <% } else if (c.cad.slot === 'barcode') { %>
+            <div class="input-group">
+              <input type="text" id="<%= k %>" name="<%= k %>" class="form-control" value="<%= val %>" maxlength="<%= c.maxLength || 100 %>">
+              <button type="button" id="btnLeitorUSB" class="btn btn-success" data-ft-action="ativarLeitorUSB">🔌 USB</button>
+              <button type="button" class="btn btn-outline-success" data-ft-action="abrirScanner">📷</button>
+            </div>
+          <% } else { %>
+            <input type="<%= c.cad.inputType || 'text' %>" id="<%= k %>" name="<%= k %>" class="form-control" value="<%= val %>"
+                   <%= c.cad.step ? `step="${c.cad.step}" min="0"` : '' %> <%= c.maxLength ? `maxlength="${c.maxLength}"` : '' %> <%= c.obrigatorio ? 'required' : '' %>>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+<% }) %>
+<script>
+  (function () {
+    const sel = document.getElementById('status');
+    if (!sel) return;
+    const syncCor = () => {
+      const ativo = sel.value === 'Ativo';
+      sel.classList.add('bg-secondary', 'fw-semibold');
+      sel.classList.toggle('text-info', ativo);
+      sel.classList.toggle('text-warning', !ativo);
+    };
+    syncCor();
+    sel.addEventListener('change', syncCor);
+  })();
+</script>

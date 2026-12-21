@@ -1,0 +1,37 @@
+<%# ARQUIVO: fulltime-core/views/partials/ui-tab.ejs | Gerador Data-Driven TAB | Autor: Felipe Rodrigues (2026) #%>
+<%
+  const colsTab = Array.isArray(schema?.colunasTab) ? schema.colunasTab : [];
+  const regsTab = Array.isArray(registros) ? registros : [];
+  const baseUrlTab = schema?.rotaBase || '';
+  const pEdit = typeof podeEditar !== 'undefined' ? podeEditar : true;
+  const pView = typeof podeVisualizar !== 'undefined' ? podeVisualizar : true;
+  const pDel = typeof podeExcluir !== 'undefined' ? podeExcluir : false;
+%>
+<div class="table-responsive table-scroll shadow-sm rounded border bg-body">
+  <table class="table table-striped table-hover table-sm align-middle text-nowrap mb-0">
+    <thead class="table-dark">
+      <tr>
+        <th class="ps-2">Ações</th>
+        <% colsTab.forEach(c => { %><th class="text-<%= c.tab.alinhamento || 'start' %>"><%= c.rotulo %></th><% }) %>
+      </tr>
+    </thead>
+    <tbody>
+      <% regsTab.forEach(row => { %>
+        <tr>
+          <td class="ps-2 text-nowrap">
+            <% if (pEdit) { %><a class="btn btn-sm btn-outline-primary py-0" href="<%= baseUrlTab %>/<%= row.id %>/editar">Editar</a>
+            <% } else if (pView) { %><a class="btn btn-sm btn-outline-secondary py-0" href="<%= baseUrlTab %>/<%= row.id %>/editar">Ver</a><% } %>
+            <% if (pDel) { %><form class="d-inline" method="post" action="<%= baseUrlTab %>/<%= row.id %>/excluir" onsubmit="return confirm('Excluir?')"><button class="btn btn-sm btn-outline-danger py-0" type="submit">Excluir</button></form><% } %>
+          </td>
+          <% colsTab.forEach(c => { const k = c.viewField || c.campo; const val = row[k]; const alerta = c.tab.alertaSeMenorQue && Number(row[c.tab.alertaSeMenorQue] || 0) > 0 && Number(val || 0) <= Number(row[c.tab.alertaSeMenorQue]); %>
+            <td class="text-<%= c.tab.alinhamento || 'start' %> <%= c.tab.destaque ? 'fw-semibold' : '' %>">
+              <% if (c.badges && c.badges[val]) { %><span class="badge <%= c.badges[val] %>"><%= val %></span>
+              <% } else if (alerta) { %><span class="badge text-bg-danger"><%= val %></span>
+              <% } else { %><%= formatarValorUi(val, c.tipo) %><% } %>
+            </td>
+          <% }) %>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
