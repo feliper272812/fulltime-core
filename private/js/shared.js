@@ -235,8 +235,62 @@ function filtrarComContadores(registros, busca, rawCampos, defs) {
   return { itens: filtrados, camposSelecionados: sel, opcoesCamposBusca: opcoes };
 }
 
+function resolverPaginacaoParams(query = {}, opts = {}) {
+  const padraoLimit = Number(opts.defaultLimit || 25);
+  const rawLimit = String(query.limit ?? query.porPagina ?? padraoLimit).trim().toLowerCase();
+  const exibirTodos = rawLimit === 'todos' || rawLimit === 'all' || rawLimit === '0';
+  const limitNum = exibirTodos ? 0 : Math.min(Math.max(parseInt(rawLimit, 10) || padraoLimit, 1), 500);
+  const pageNum = Math.max(parseInt(query.page ?? query.pagina ?? '1', 10) || 1, 1);
+  return { page: pageNum, limit: limitNum, exibirTodos };
+}
+
+function construirQueryPaginacao(query = {}) {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(query || {})) {
+    if (k === 'page' || k === 'pagina' || v === undefined || v === null || v === '') continue;
+    if (Array.isArray(v)) v.forEach(item => params.append(k, String(item)));
+    else params.set(k, String(v));
+  }
+  return params.toString();
+}
+
+function montarMetaPaginacao(total, pageSolicitada, limit, exibirTodos, query = {}) {
+  const totalReg = Math.max(Number(total || 0), 0);
+  const totalPages = exibirTodos || totalReg === 0 ? 1 : Math.max(Math.ceil(totalReg / limit), 1);
+  const page = Math.min(Math.max(pageSolicitada, 1), totalPages);
+  const offset = exibirTodos ? 0 : (page - 1) * limit;
+  const inicio = totalReg === 0 ? 0 : offset + 1;
+  const fim = totalReg === 0 ? 0 : (exibirTodos ? totalReg : Math.min(offset + limit, totalReg));
   return {
-    resolverCamposBusca, filtrarComContadores, ESTADOS, dbConfig, DB_NAME, pool, obterConexao,
+    page, limit: exibirTodos ? 0 : limit, exibirTodos,
+    total: totalReg, totalPages, offset, inicio, fim,
+    hasPrev: page > 1, hasNext: page < totalPages,
+    queryBase: construirQueryPaginacao(query)
+  };
+}
+
+function paginarRegistros(registros = [], query = {}, opts = {}) {
+  const lista = Array.isArray(registros) ? registros : [];
+  const { page, limit, exibirTodos } = resolverPaginacaoParams(query, opts);
+  const paginacao = montarMetaPaginacao(lista.length, page, limit, exibirTodos, query);
+  const itens = paginacao.exibirTodos ? lista : lista.slice(paginacao.offset, paginacao.offset + paginacao.limit);
+  return { itens, paginacao };
+}
+
+async function consultarPaginado(executor, opts = {}) {
+  const { tabela, colunas = '*', whereSql = '', params = [], orderBy = 'id DESC', query = {}, defaultLimit = 25 } = opts;
+  if (!/^[A-Za-z0-9_]+$/.test(String(tabela || ''))) throw new Error('Tabela inválida para consulta paginada.');
+  const { page, limit, exibirTodos } = resolverPaginacaoParams(query, { defaultLimit });
+  const filtro = whereSql ? `WHERE ${whereSql}` : '';
+  const [[{ total }]] = await executor.query(`SELECT COUNT(*) AS total FROM \`${tabela}\` ${filtro}`, params);
+  const paginacao = montarMetaPaginacao(total, page, limit, exibirTodos, query);
+  const limitSql = paginacao.exibirTodos ? '' : 'LIMIT ? OFFSET ?';
+  const sqlParams = paginacao.exibirTodos ? [...params] : [...params, paginacao.limit, paginacao.offset];
+  const [itens] = await executor.query(`SELECT ${colunas} FROM \`${tabela}\` ${filtro} ORDER BY ${orderBy} ${limitSql}`, sqlParams);
+  return { itens, paginacao };
+}
+  return {
+    resolverCamposBusca, filtrarComContadores, paginarRegistros, consultarPaginado, ESTADOS, dbConfig, DB_NAME, pool, obterConexao,
     exigirAutenticacao, exigirPerfil, idValido, escaparCampoCSV, textoCampo, numeroCampo,
     dataISO, dataHoraParaMySQL, dataHoraDoMySQL, formatarDataBR, formatarDataHoraBR,
     formatarMoeda, normalizarDocumento, normalizarCPF: normalizarDocumento, normalizarCNPJ: normalizarDocumento,
