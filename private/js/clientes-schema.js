@@ -37,4 +37,43 @@ const CREATE_TABLE_CLIENTES_SQL = `
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 
-module.exports = { CREATE_TABLE_CLIENTES_SQL };
+const CLIENTES_UI_SCHEMA = {
+  entidade: 'clientes', tabela: 'clientes', tituloSingular: 'Cliente', tituloPlural: 'Clientes',
+  rotaBase: '/clientes', departamentoRbac: 'clientes',
+  grupos: [
+    { id: 'pf', domId: 'blocoPF', titulo: 'Dados Pessoais', ordem: 1, condicaoTipo: 'PF' },
+    { id: 'pj', domId: 'blocoPJ', titulo: 'Dados da Empresa', ordem: 2, condicaoTipo: 'PJ' },
+    { id: 'contato', titulo: 'Contato', ordem: 3 },
+    { id: 'endereco', titulo: 'Endereço', ordem: 4 },
+    { id: 'obs', titulo: 'Observações', ordem: 5 }
+  ],
+  campos: [
+    { campo: 'id', rotulo: 'ID', tipo: 'pk', tab: { visivel: true }, cad: { visivel: false }, rel: { visivel: true, totalizar: 'contagem' } },
+    { campo: 'tipo', rotulo: 'Tipo', tipo: 'select', opcoes: ['PF', 'PJ'], badges: { PJ: 'text-bg-primary', PF: 'text-bg-success' }, tab: { visivel: true }, cad: { visivel: false }, rel: { visivel: true } },
+    { campo: 'nome_razao', viewField: 'nomeRazao', rotulo: 'Nome / Razão Social', tipo: 'texto', obrigatorio: true, maxLength: 200, tab: { visivel: true, destaque: true }, cad: { visivel: false }, rel: { visivel: true } },
+    { campo: 'nome_fantasia', viewField: 'nomeFantasia', rotulo: 'Nome Fantasia', tipo: 'texto', maxLength: 200, tab: { visivel: true }, cad: { visivel: true, grupo: 'pj', col: 'col-md-8' }, rel: { visivel: true } },
+    { campo: 'documento', rotulo: 'CPF / CNPJ', tipo: 'texto', obrigatorio: true, maxLength: 18, tab: { visivel: true }, cad: { visivel: false }, rel: { visivel: true } },
+    { campo: 'nomeCompleto', rotulo: 'Nome Completo', tipo: 'texto', obrigatorio: true, maxLength: 200, tab: { visivel: false }, cad: { visivel: true, grupo: 'pf', col: 'col-12' }, rel: { visivel: false } },
+    { campo: 'data_nascimento', viewField: 'dataNascimento', rotulo: 'Data de Nascimento', tipo: 'data', tab: { visivel: false }, cad: { visivel: true, grupo: 'pf', col: 'col-md-4', inputType: 'date' }, rel: { visivel: false } },
+    { campo: 'rg', rotulo: 'RG', tipo: 'texto', maxLength: 30, tab: { visivel: false }, cad: { visivel: true, grupo: 'pf', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'sexo', rotulo: 'Sexo', tipo: 'select', opcaoVazia: 'Selecione', opcoes: ['Masculino', 'Feminino', 'Outro'], tab: { visivel: false }, cad: { visivel: true, grupo: 'pf', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'razaoSocial', rotulo: 'Razão Social', tipo: 'texto', obrigatorio: true, maxLength: 200, tab: { visivel: false }, cad: { visivel: true, grupo: 'pj', col: 'col-12' }, rel: { visivel: false } },
+    { campo: 'ie', rotulo: 'Inscrição Estadual', tipo: 'texto', maxLength: 30, tab: { visivel: false }, cad: { visivel: true, grupo: 'pj', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'data_abertura', viewField: 'dataAbertura', rotulo: 'Data de Abertura', tipo: 'data', tab: { visivel: false }, cad: { visivel: true, grupo: 'pj', col: 'col-md-4', inputType: 'date' }, rel: { visivel: false } },
+    { campo: 'porte', rotulo: 'Porte', tipo: 'select', opcaoVazia: 'Selecione', opcoes: ['MEI', 'ME', 'EPP', 'Média', 'Grande'], tab: { visivel: false }, cad: { visivel: true, grupo: 'pj', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'regime_tributario', viewField: 'regimeTributario', rotulo: 'Regime Tributário', tipo: 'select', opcaoVazia: 'Selecione', opcoes: ['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI'], tab: { visivel: false }, cad: { visivel: true, grupo: 'pj', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'nome_responsavel', viewField: 'nomeResponsavel', rotulo: 'Responsável', tipo: 'texto', maxLength: 200, tab: { visivel: false }, cad: { visivel: true, grupo: 'pj', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'cargo', rotulo: 'Cargo', tipo: 'texto', maxLength: 100, tab: { visivel: false }, cad: { visivel: true, grupo: 'pj', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'telefone', rotulo: 'Telefone', tipo: 'texto', maxLength: 30, tab: { visivel: true }, cad: { visivel: true, grupo: 'contato', col: 'col-md-4' }, rel: { visivel: true } },
+    { campo: 'celular', rotulo: 'Celular', tipo: 'texto', maxLength: 30, tab: { visivel: true }, cad: { visivel: true, grupo: 'contato', col: 'col-md-4' }, rel: { visivel: true } },
+    { campo: 'email', rotulo: 'E-mail', tipo: 'texto', maxLength: 254, tab: { visivel: true }, cad: { visivel: true, grupo: 'contato', col: 'col-md-4', inputType: 'email' }, rel: { visivel: true } },
+    { campo: 'cep', rotulo: 'CEP', tipo: 'texto', maxLength: 9, tab: { visivel: false }, cad: { visivel: true, grupo: 'endereco', col: 'col-md-3' }, rel: { visivel: false } },
+    { campo: 'rua', rotulo: 'Rua', tipo: 'texto', maxLength: 255, tab: { visivel: false }, cad: { visivel: true, grupo: 'endereco', col: 'col-md-7' }, rel: { visivel: false } },
+    { campo: 'numero', rotulo: 'Número', tipo: 'texto', maxLength: 40, tab: { visivel: false }, cad: { visivel: true, grupo: 'endereco', col: 'col-md-2' }, rel: { visivel: false } },
+    { campo: 'bairro', rotulo: 'Bairro', tipo: 'texto', maxLength: 150, tab: { visivel: false }, cad: { visivel: true, grupo: 'endereco', col: 'col-md-4' }, rel: { visivel: false } },
+    { campo: 'cidade', rotulo: 'Cidade', tipo: 'texto', maxLength: 150, tab: { visivel: true }, cad: { visivel: true, grupo: 'endereco', col: 'col-md-4' }, rel: { visivel: true } },
+    { campo: 'estado', rotulo: 'Estado', tipo: 'select', opcaoVazia: 'Selecione', opcoes: '@estados', tab: { visivel: true }, cad: { visivel: true, grupo: 'endereco', col: 'col-md-4' }, rel: { visivel: true } },
+    { campo: 'observacoes', rotulo: 'Observações', tipo: 'textarea', tab: { visivel: false }, cad: { visivel: true, grupo: 'obs', col: 'col-12', rows: 4 }, rel: { visivel: false } }
+  ]
+};
+module.exports = { CREATE_TABLE_CLIENTES_SQL, CLIENTES_UI_SCHEMA };

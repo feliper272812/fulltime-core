@@ -27,7 +27,17 @@ const CREATE_TABLE_ORCAMENTO_ITENS_SQL = `
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 
-module.exports = {
-  CREATE_TABLE_ORCAMENTOS_SQL,
-  CREATE_TABLE_ORCAMENTO_ITENS_SQL
+const ORCAMENTOS_UI_SCHEMA = {
+  entidade: 'orcamentos', tabela: 'orcamentos', tituloSingular: 'Orçamento', tituloPlural: 'Orçamentos',
+  rotaBase: '/orcamentos', departamentoRbac: 'orcamentos',
+  grupos: [{ id: 'geral', titulo: 'Dados Gerais do Cliente', ordem: 1 }],
+  campos: [
+    { campo: 'id', rotulo: 'ID', tipo: 'pk', tab: { visivel: true }, cad: { visivel: false }, rel: { visivel: true, totalizar: 'contagem' } },
+    { campo: 'cliente', rotulo: 'Cliente', tipo: 'texto', obrigatorio: true, maxLength: 255, tab: { visivel: true, destaque: true }, cad: { visivel: true, grupo: 'geral', col: 'col-12', slot: 'clienteSearch', placeholder: 'Nome, razão social ou CPF/CNPJ do cliente' }, rel: { visivel: true } },
+    { campo: 'qtdItens', rotulo: 'Qtd. Itens', tipo: 'pk', tab: { visivel: true, alinhamento: 'center' }, cad: { visivel: false }, rel: { visivel: true, totalizar: 'soma' } },
+    { campo: 'valor_total', viewField: 'valorTotal', rotulo: 'Valor Total', tipo: 'moeda', tab: { visivel: true, alinhamento: 'end', destaque: true }, cad: { visivel: false }, rel: { visivel: true, alinhamento: 'end', totalizar: 'soma' } },
+    { campo: 'dataCadastro', rotulo: 'Cadastro', tipo: 'texto', tab: { visivel: true }, cad: { visivel: false }, rel: { visivel: true } },
+    { campo: 'dataAlteracao', rotulo: 'Alteração', tipo: 'texto', tab: { visivel: true }, cad: { visivel: false }, rel: { visivel: false } }
+  ]
 };
+module.exports = { CREATE_TABLE_ORCAMENTOS_SQL, CREATE_TABLE_ORCAMENTO_ITENS_SQL, ORCAMENTOS_UI_SCHEMA };

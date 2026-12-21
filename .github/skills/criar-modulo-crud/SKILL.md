@@ -24,3 +24,8 @@ Siga este checklist em ordem ao implementar qualquer novo cadastro ou módulo no
 
 ## Passo 5: Testes Automatizados (`test/<modulo>.test.js`)
 - Adicione testes unitários e de validação usando o runner nativo `node --test`.
+
+## Contrato Data-Driven UI (`uiSchema` no `@fulltime/core`)
+- Todo cadastro padronizado deve exportar `<ENTIDADE>_UI_SCHEMA` junto ao SQL de criação em `fulltime-core/private/js/<entidade>-schema.js`.
+- Para grupos condicionais em `ui-cad.ejs`, utilize `domId` combinado com `condicao: { campo: '<nomeCampo>', valor: '<valorEsperado>' }` (ou `condicaoTipo: 'PF'|'PJ'` como atalho retrocompatível).
+- O motor aplica automaticamente `d-none` e `disabled` nos inputs do grupo inativo para evitar bloqueios de validação HTML5 em campos ocultos.

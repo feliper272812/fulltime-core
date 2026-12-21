@@ -35,12 +35,22 @@ function compilarUiSchema(schema) {
 }
 
 function formatarValorUi(valor, tipo) {
-  if (valor === null || valor === undefined || valor === '') return '-';
+  if (valor === null || valor === undefined || valor === '') return '—';
+  if (tipo === 'data') {
+    if (valor instanceof Date && !Number.isNaN(valor.getTime())) return valor.toISOString().slice(0, 10).split('-').reverse().join('/');
+    const s = String(valor).trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? s : d.toISOString().slice(0, 10).split('-').reverse().join('/');
+  }
   if (tipo === 'moeda') {
-    return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const num = Number(valor);
+    return Number.isFinite(num) ? num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : String(valor);
   }
   if (tipo === 'decimal3') {
-    return Number(valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    const num = Number(valor);
+    return Number.isFinite(num) ? num.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : String(valor);
   }
   return String(valor);
 }
