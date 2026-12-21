@@ -6,7 +6,6 @@
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
 
-// === CONFIGURAÇÕES E CONSTANTES ===
 const CODIGOS_MYSQL_MAP = {
   ER_DUP_ENTRY: { statusCode: 409, code: 'DB_DUPLICATE', message: 'Registro duplicado já cadastrado no sistema.' },
   ER_NO_REFERENCED_ROW_2: { statusCode: 400, code: 'DB_FOREIGN_KEY', message: 'Referência inválida a registro relacionado.' },
@@ -15,7 +14,6 @@ const CODIGOS_MYSQL_MAP = {
   PROTOCOL_CONNECTION_LOST: { statusCode: 503, code: 'DB_CONNECTION_LOST', message: 'Conexão com o banco de dados perdida.' }
 };
 
-// === CLASSES E FUNÇÕES AUXILIARES ===
 class AppError extends Error {
   constructor(message, statusCode = 500, code = 'INTERNAL_ERROR', details = null) {
     super(message);
@@ -33,25 +31,19 @@ const asyncHandler = (fn) => (req, res, next) => {
 };
 
 function normalizarErro(err) {
-  if (err instanceof AppError) {
-    return err;
-  }
-
+  if (err instanceof AppError) return err;
   if (err && err.type === 'entity.parse.failed') {
     return new AppError('Corpo da requisição JSON malformado.', 400, 'INVALID_JSON');
   }
-
   if (err && err.code && CODIGOS_MYSQL_MAP[err.code]) {
     const mapeado = CODIGOS_MYSQL_MAP[err.code];
     return new AppError(mapeado.message, mapeado.statusCode, mapeado.code);
   }
-
   const status = Number(err && (err.statusCode || err.status)) || 500;
   const isProd = process.env.NODE_ENV === 'production';
   const msg = (isProd && status >= 500)
     ? 'Erro interno inesperado no servidor.'
     : ((err && err.message) || 'Erro interno inesperado no servidor.');
-
   return new AppError(msg, status, (err && err.code) || 'INTERNAL_ERROR');
 }
 
@@ -76,7 +68,7 @@ function renderizarHtmlErroFallback(erroNormalizado, rota) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${titulo} | FullTime Technology</title>
-  <link href="https://jsdelivr.net" rel="stylesheet">
+  <link href="/core/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-body-tertiary d-flex align-items-center min-vh-100">
   <main class="container">
@@ -98,16 +90,13 @@ function renderizarHtmlErroFallback(erroNormalizado, rota) {
 </html>`;
 }
 
-// === MIDDLEWARES EXPRESS ===
 function notFoundHandler(req, _res, next) {
   next(new AppError(`Rota não encontrada: ${req.method} ${req.originalUrl}`, 404, 'NOT_FOUND'));
 }
 
 function createGlobalErrorHandler(logger) {
   return (err, req, res, next) => {
-    if (res.headersSent) {
-      return next(err);
-    }
+    if (res.headersSent) return next(err);
 
     const erro = normalizarErro(err);
     const logPayload = {
@@ -119,11 +108,8 @@ function createGlobalErrorHandler(logger) {
     };
 
     if (logger && typeof logger.error === 'function') {
-      if (erro.statusCode >= 500) {
-        logger.error(logPayload, erro.message);
-      } else if (typeof logger.warn === 'function') {
-        logger.warn(logPayload, erro.message);
-      }
+      if (erro.statusCode >= 500) logger.error(logPayload, erro.message);
+      else if (typeof logger.warn === 'function') logger.warn(logPayload, erro.message);
     }
 
     const prefereJson = req.originalUrl.startsWith('/api/')
@@ -131,24 +117,25 @@ function createGlobalErrorHandler(logger) {
       || (req.headers.accept && req.headers.accept.includes('application/json'));
 
     if (prefereJson) {
-      const resposta = {
-        sucesso: false,
-        erro: {
-          codigo: erro.code,
-          mensagem: erro.message
-        }
-      };
-      if (erro.details) {
-        resposta.erro.detalhes = erro.details;
-      }
+      const resposta = { sucesso: false, erro: { codigo: erro.code, mensagem: erro.message } };
+      if (erro.details) resposta.erro.detalhes = erro.details;
       return res.status(erro.statusCode).json(resposta);
     }
 
-    return res.status(erro.statusCode).send(renderizarHtmlErroFallback(erro, req.originalUrl));
+    res.status(erro.statusCode);
+    if (typeof res.render === 'function') {
+      return res.render('erro', {
+        erro: { statusCode: erro.statusCode, codigo: erro.code, mensagem: erro.message },
+        rota: req.originalUrl
+      }, (renderErr, html) => {
+        if (renderErr) return res.send(renderizarHtmlErroFallback(erro, req.originalUrl));
+        return res.send(html);
+      });
+    }
+    return res.send(renderizarHtmlErroFallback(erro, req.originalUrl));
   };
 }
 
-// === EXPORTAÇÃO DO MÓDULO ===
 module.exports = {
   AppError,
   asyncHandler,

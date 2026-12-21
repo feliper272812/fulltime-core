@@ -1,9 +1,15 @@
+<%# =========================================================
+    ARQUIVO: views/empresa/partials/aba-menus.ejs
+    DESCRIÇÃO: Gestão visual ao vivo da barra de navegação e dropdowns por contexto
+    TECNOLOGIAS: HTML5, CSS3, Bootstrap 5.3, ExpressJS, EJS
+    TEMAS: Light, Dark, Auto
+    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
+    ========================================================= #%>
 <%
   const todosMenus = (typeof menus !== 'undefined' && Array.isArray(menus)) ? menus : [];
   const depsMenu = (typeof departamentosSistema !== 'undefined' && Array.isArray(departamentosSistema)) ? departamentosSistema : [];
-  const ehAdminMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa);
   const isNovoMenuFlag = Boolean(typeof locals !== 'undefined' && locals.novoMenu);
-  const podeEditarMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa) && Boolean((typeof modoEdicaoAtivo !== 'undefined' && modoEdicaoAtivo) || (typeof locals !== 'undefined' && locals.novoMenu));
+  const podeEditarMenu = Boolean(typeof podeEditarEmpresa !== 'undefined' && podeEditarEmpresa) && Boolean((typeof modoEdicaoAtivo !== 'undefined' && modoEdicaoAtivo) || isNovoMenuFlag);
 
   const ctxBruto = String((typeof locals !== 'undefined' && locals.navContextoAtual) ? locals.navContextoAtual : 'erp').toLowerCase();
   const contextoAtivoNav = ['todos', 'erp', 'apps', 'pdv'].includes(ctxBruto) ? ctxBruto : 'erp';
@@ -33,21 +39,30 @@
     })
     .sort((a, b) => Number(a.ordem || 100) - Number(b.ordem || 100));
 
-  const itensNavbar = listaMenus.filter((m) => m.ativo && (m.localizacao || 'navbar_principal') === 'navbar_principal');
+  const porLocal = (loc) => listaMenus.filter((m) => (m.localizacao || 'navbar_principal') === loc);
+  const itensNavbar = porLocal('navbar_principal').filter((m) => m.ativo);
+  const itensDropRet = porLocal('dropdown_retaguarda');
+  const itensDropPerfilTopo = porLocal('dropdown_perfil_topo');
+  const itensDropPerfilAtalhos = porLocal('dropdown_perfil_atalhos');
+  const itensNavbarInativos = porLocal('navbar_principal').filter((m) => !m.ativo);
 
   const itemEdit = isNovoMenuFlag
     ? {}
     : ((typeof menuEdicao !== 'undefined' && menuEdicao) ? menuEdicao : (itensNavbar[0] || listaMenus[0] || {}));
 
   const empresaPrev = (typeof locals !== 'undefined' && locals.empresa) ? locals.empresa : {};
+  const usuarioPrev = (typeof locals !== 'undefined' && (locals.usuarioLogado || locals.usuario)) ? (locals.usuarioLogado || locals.usuario) : null;
   const classeNavbarTema = (typeof locals !== 'undefined' && locals.classeNavbar) ? locals.classeNavbar : 'bg-success navbar-dark';
+
+  const localQuery = (typeof locals !== 'undefined' && locals.novoLocalizacao) ? String(locals.novoLocalizacao) : '';
+  const localFormDefault = itemEdit.localizacao || (['navbar_principal','dropdown_retaguarda','dropdown_perfil_topo','dropdown_perfil_atalhos'].includes(localQuery) ? localQuery : 'navbar_principal');
   const contextoFormDefault = itemEdit.contexto || contextoAtivoNav;
   const projetoFormDefault = itemEdit.projeto || (contextoAtivoNav === 'todos' ? 'todos' : contextoAtivoNav);
 %>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <span class="badge <%= infoCtx.badge %> me-1">Contexto Ativo: <%= infoCtx.nome %></span>
-    <span class="text-body-secondary small">Ações habilitadas apenas para itens exclusivos deste contexto.</span>
+    <span class="text-body-secondary small">Clique em qualquer item ou dropdown na barra abaixo para editar ou gerenciar.</span>
   </div>
   <div class="btn-group btn-group-sm" role="group">
     <a href="/empresa?aba=menus&contexto=todos" class="btn <%= contextoAtivoNav === 'todos' ? 'btn-secondary fw-semibold' : 'btn-outline-secondary' %>">Node</a>
@@ -60,52 +75,122 @@
 <div class="card shadow-sm border-0 card-custom mb-3">
   <div class="card-header bg-body-secondary fw-semibold d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <span>Pré-visualização ao Vivo — <%= infoCtx.nome %></span>
+      <span>Pré-visualização Interativa — <%= infoCtx.nome %></span>
       <span id="previewItemRascunho" class="small fw-bold text-danger ps-3 border-start border-secondary-subtle <%= (itemEdit.rotulo || itemEdit.rota) ? '' : 'd-none' %>">
         <%= itemEdit.id ? `Editando #${itemEdit.id}: ` : 'Novo: ' %><%= itemEdit.icone ? itemEdit.icone + ' ' : '' %><%= itemEdit.rotulo || '' %>
       </span>
     </div>
     <% if (podeEditarMenu) { %>
-      <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1" class="btn btn-sm btn-success fw-semibold">+ Novo Item</a>
+      <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1" class="btn btn-sm btn-success fw-semibold">+ Novo Item na Barra</a>
     <% } %>
   </div>
   <div class="card-body bg-body-tertiary p-3">
     <nav id="previewNavbarBarra" class="navbar navbar-expand-lg rounded px-3 py-2 shadow-sm <%= classeNavbarTema %>">
-      <span class="navbar-brand fw-bold d-flex align-items-center gap-2 me-3 fs-6 text-white">
-        <img src="<%= empresaPrev.logotipoSistema || '/images/Logotipos/logob-1-transparente.png' %>" alt="Logo" width="24" height="24" class="rounded">
-        <span><%= empresaPrev.nomeFantasia || 'FullTime Technology' %></span>
+      <div class="dropdown me-3">
+        <button type="button" class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+          <img src="<%= (usuarioPrev && usuarioPrev.imagem) ? usuarioPrev.imagem : '/images/Usuarios/Felipe.jpg' %>" alt="Perfil" width="24" height="24" class="rounded-circle object-fit-cover">
+          <span class="fw-semibold"><%= (usuarioPrev && usuarioPrev.usuario) ? usuarioPrev.usuario : 'Perfil' %></span>
+          <span class="badge text-bg-light text-dark"><%= itensDropPerfilTopo.length + itensDropPerfilAtalhos.length %></span>
+        </button>
+        <div class="dropdown-menu shadow p-2" style="min-width: 310px; max-height: 360px; overflow-y: auto;">
+          <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-1">
+            <span class="small fw-bold text-uppercase text-body-secondary">Perfil — Topo</span>
+            <% if (podeEditarMenu) { %><a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1&localizacao=dropdown_perfil_topo" class="btn btn-xs btn-outline-success py-0 px-1 small">+ Topo</a><% } %>
+          </div>
+          <% itensDropPerfilTopo.forEach((sub) => { const proprio = pertenceAoContexto(sub); const sel = Number(itemEdit.id) === Number(sub.id); %>
+            <div class="d-flex align-items-center justify-content-between gap-2 px-2 py-1 rounded <%= sel ? 'bg-primary-subtle' : '' %> <%= !sub.ativo ? 'opacity-50' : '' %>">
+              <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= sub.id %>" class="text-decoration-none small flex-grow-1 text-truncate <%= sel ? 'fw-bold text-primary' : 'text-body' %>"><%= sub.icone ? sub.icone + ' ' : '' %><%= sub.rotulo %></a>
+              <% if (podeEditarMenu && proprio) { %>
+                <div class="btn-group btn-group-sm">
+                  <form method="post" action="/empresa/menus/<%= sub.id %>/toggle" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-warning py-0 px-1"><%= sub.ativo ? 'Off' : 'On' %></button></form>
+                  <form method="post" action="/empresa/menus/<%= sub.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir?')"><button type="submit" class="btn btn-xs btn-outline-danger py-0 px-1">×</button></form>
+                </div>
+              <% } %>
+            </div>
+          <% }); %>
+          <div class="d-flex justify-content-between align-items-center px-2 py-1 border-top border-bottom mt-2 mb-1">
+            <span class="small fw-bold text-uppercase text-body-secondary">Perfil — Atalhos</span>
+            <% if (podeEditarMenu) { %><a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1&localizacao=dropdown_perfil_atalhos" class="btn btn-xs btn-outline-success py-0 px-1 small">+ Atalho</a><% } %>
+          </div>
+          <% itensDropPerfilAtalhos.forEach((sub) => { const proprio = pertenceAoContexto(sub); const sel = Number(itemEdit.id) === Number(sub.id); %>
+            <div class="d-flex align-items-center justify-content-between gap-2 px-2 py-1 rounded <%= sel ? 'bg-primary-subtle' : '' %> <%= !sub.ativo ? 'opacity-50' : '' %>">
+              <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= sub.id %>" class="text-decoration-none small flex-grow-1 text-truncate <%= sel ? 'fw-bold text-primary' : 'text-body' %>"><%= sub.icone ? sub.icone + ' ' : '' %><%= sub.rotulo %></a>
+              <% if (podeEditarMenu && proprio) { %>
+                <div class="btn-group btn-group-sm">
+                  <form method="post" action="/empresa/menus/<%= sub.id %>/toggle" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-warning py-0 px-1"><%= sub.ativo ? 'Off' : 'On' %></button></form>
+                  <form method="post" action="/empresa/menus/<%= sub.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir?')"><button type="submit" class="btn btn-xs btn-outline-danger py-0 px-1">×</button></form>
+                </div>
+              <% } %>
+            </div>
+          <% }); %>
+        </div>
+      </div>
       </span>
+
       <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-        <% itensNavbar.forEach((m) => { %>
-          <% const ehProprio = pertenceAoContexto(m); %>
-          <% const itemSelecionado = Number(itemEdit.id) === Number(m.id); %>
-          <% if (ehProprio) { %>
+        <% itensNavbar.forEach((m) => { const ehProprio = pertenceAoContexto(m); const itemSelecionado = Number(itemEdit.id) === Number(m.id); %>
+          <% if (m.estiloDestaque === 'dropdown') { %>
+            <div class="btn-group btn-group-sm dropdown" role="group">
+              <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-dark fw-semibold' : 'btn-outline-light' %>"><%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %></a>
+              <button type="button" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-dark' : 'btn-outline-light' %> dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"></button>
+              <% if (podeEditarMenu && ehProprio) { %>
+                <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir?')"><button type="submit" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-danger fw-bold' : 'btn-outline-light' %> px-2">×</button></form>
+              <% } %>
+              <div class="dropdown-menu shadow p-2" style="min-width: 300px; max-height: 340px; overflow-y: auto;">
+                <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-1">
+                  <span class="small fw-bold text-uppercase text-body-secondary">Subitens (<%= itensDropRet.length %>)</span>
+                  <% if (podeEditarMenu) { %><a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1&localizacao=dropdown_retaguarda" class="btn btn-xs btn-outline-success py-0 px-1 small">+ Subitem</a><% } %>
+                </div>
+                <% itensDropRet.forEach((sub) => { const proprioSub = pertenceAoContexto(sub); const selSub = Number(itemEdit.id) === Number(sub.id); %>
+                  <div class="d-flex align-items-center justify-content-between gap-2 px-2 py-1 rounded <%= selSub ? 'bg-primary-subtle' : '' %> <%= !sub.ativo ? 'opacity-50' : '' %>">
+                    <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= sub.id %>" class="text-decoration-none small flex-grow-1 text-truncate <%= selSub ? 'fw-bold text-primary' : 'text-body' %>"><%= sub.icone ? sub.icone + ' ' : '' %><%= sub.rotulo %></a>
+                    <% if (podeEditarMenu && proprioSub) { %>
+                      <div class="btn-group btn-group-sm">
+                        <form method="post" action="/empresa/menus/<%= sub.id %>/toggle" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-warning py-0 px-1"><%= sub.ativo ? 'Off' : 'On' %></button></form>
+                        <form method="post" action="/empresa/menus/<%= sub.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir?')"><button type="submit" class="btn btn-xs btn-outline-danger py-0 px-1">×</button></form>
+                      </div>
+                    <% } %>
+                  </div>
+                <% }); %>
+              </div>
+            </div>
+          <% } else if (ehProprio) { %>
             <div class="btn-group btn-group-sm" role="group">
-              <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-dark fw-semibold' : 'btn-outline-light' %>" title="Editar (<%= m.rota %>)">
-                <%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %>
-              </a>
+              <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-dark fw-semibold' : 'btn-outline-light' %>"><%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %></a>
               <% if (podeEditarMenu) { %>
-                <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este item?')">
-                  <button type="submit" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-danger fw-bold' : 'btn-outline-light' %> px-2" title="Excluir">×</button>
-                </form>
+                <form method="post" action="/empresa/menus/<%= m.id %>/toggle" class="d-inline"><button type="submit" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-warning' : 'btn-outline-light' %> px-1">Off</button></form>
+                <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir?')"><button type="submit" class="btn btn-sm <%= itemSelecionado ? 'btn-light text-danger fw-bold' : 'btn-outline-light' %> px-2">×</button></form>
               <% } %>
             </div>
           <% } else { %>
-            <span class="btn btn-sm btn-outline-light opacity-75 disabled" title="Item Global Herdado (edite na aba Node)">
-              <%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %>
-            </span>
+            <span class="btn btn-sm btn-outline-light opacity-75 disabled"><%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %></span>
           <% } %>
         <% }); %>
       </div>
     </nav>
+    <% if (itensNavbarInativos.length > 0) { %>
+      <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-2">
+        <span class="small fw-semibold text-body-secondary">Itens Ocultos / Inativos na Barra:</span>
+        <% itensNavbarInativos.forEach((m) => { const proprioInat = pertenceAoContexto(m); %>
+          <div class="btn-group btn-group-sm" role="group">
+            <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-xs btn-outline-secondary py-0 px-2"><%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %></a>
+            <% if (podeEditarMenu && proprioInat) { %>
+              <form method="post" action="/empresa/menus/<%= m.id %>/toggle" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-success py-0 px-2">On</button></form>
+              <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir?')"><button type="submit" class="btn btn-xs btn-outline-danger py-0 px-1">×</button></form>
+            <% } %>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
   </div>
 </div>
-<div class="row g-3">
-  <div class="col-lg-5">
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
     <div class="card shadow-sm border-0 card-custom">
       <div class="card-header bg-primary text-white fw-semibold d-flex justify-content-between align-items-center">
         <span><%= itemEdit.id ? `Editar Item #${itemEdit.id}` : 'Novo Item de Menu' %></span>
-        <% if (itemEdit.id) { %>
+        <% if (itemEdit.id && podeEditarMenu) { %>
           <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&novoMenu=1" class="btn btn-sm btn-light text-dark">+ Novo</a>
         <% } %>
       </div>
@@ -113,7 +198,6 @@
         <form id="formConfigMenu" method="post" action="/empresa/menus/salvar" autocomplete="off" onsubmit="return window.confirmarEnvioMenuCritico();">
           <fieldset <%= !podeEditarMenu ? 'disabled' : '' %> class="border-0 p-0 m-0">
             <input type="hidden" name="id" value="<%= itemEdit.id || '' %>">
-
             <div class="row">
               <div class="col-md-8 mb-2">
                 <label class="form-label small fw-semibold" for="menuRotulo">Rótulo *</label>
@@ -124,7 +208,6 @@
                 <input type="text" id="menuIcone" name="icone" class="form-control form-control-sm" maxlength="30" value="<%= itemEdit.icone || '' %>" placeholder="📊">
               </div>
             </div>
-
             <div class="row">
               <div class="col-md-8 mb-2">
                 <label class="form-label small fw-semibold" for="menuRota">Rota / Destino *</label>
@@ -137,7 +220,7 @@
             </div>
 
             <div class="row">
-              <div class="col-md-6 mb-2">
+              <div class="col-md-4 mb-2">
                 <label class="form-label small fw-semibold" for="menuProjeto">Projeto Alvo</label>
                 <select id="menuProjeto" name="projeto" class="form-select form-select-sm">
                   <% [['todos','Todos os Projetos'],['erp','Apenas ERP'],['apps','Apenas Apps'],['suite','Apenas Suíte (Node)'],['pdv','Apenas PDV']].forEach(([v,t]) => { %>
@@ -145,7 +228,7 @@
                   <% }); %>
                 </select>
               </div>
-              <div class="col-md-6 mb-2">
+              <div class="col-md-4 mb-2">
                 <label class="form-label small fw-semibold" for="menuContexto">Contexto de Visão</label>
                 <select id="menuContexto" name="contexto" class="form-select form-select-sm">
                   <% [['todos','Todos os Contextos'],['erp','Contexto ERP'],['apps','Contexto Apps'],['pdv','Contexto PDV']].forEach(([v,t]) => { %>
@@ -153,15 +236,14 @@
                   <% }); %>
                 </select>
               </div>
-            </div>
-
-            <div class="mb-2">
-              <label class="form-label small fw-semibold" for="menuLocalizacao">Localização na Interface</label>
-              <select id="menuLocalizacao" name="localizacao" class="form-select form-select-sm">
-                <% [['navbar_principal','Barra Principal (Navbar)'],['dropdown_retaguarda','Dropdown Retaguarda'],['dropdown_perfil_topo','Dropdown Perfil (Topo)'],['dropdown_perfil_atalhos','Dropdown Perfil (Atalhos)']].forEach(([v,t]) => { %>
-                  <option value="<%= v %>" <%= (itemEdit.localizacao || 'navbar_principal') === v ? 'selected' : '' %>><%= t %></option>
-                <% }); %>
-              </select>
+              <div class="col-md-4 mb-2">
+                <label class="form-label small fw-semibold" for="menuLocalizacao">Localização na Interface</label>
+                <select id="menuLocalizacao" name="localizacao" class="form-select form-select-sm">
+                  <% [['navbar_principal','Barra Principal (Navbar)'],['dropdown_retaguarda','Dropdown Retaguarda'],['dropdown_perfil_topo','Dropdown Perfil (Topo)'],['dropdown_perfil_atalhos','Dropdown Perfil (Atalhos)']].forEach(([v,t]) => { %>
+                    <option value="<%= v %>" <%= localFormDefault === v ? 'selected' : '' %>><%= t %></option>
+                  <% }); %>
+                </select>
+              </div>
             </div>
 
             <div class="row">
@@ -192,71 +274,6 @@
             <% } %>
           </fieldset>
         </form>
-      </div>
-    </div>
-  </div>
-<div class="col-lg-7">
-    <div class="card shadow-sm border-0 card-custom">
-      <div class="card-header bg-body-secondary fw-semibold d-flex justify-content-between align-items-center">
-        <span>Itens Cadastrados (<%= listaMenus.length %>)</span>
-        <span class="badge text-bg-secondary">MySQL: menu_sistema</span>
-      </div>
-      <div class="card-body p-0">
-        <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
-          <table class="table table-sm table-hover align-middle mb-0">
-            <thead class="table-light sticky-top">
-              <tr>
-                <th class="ps-2">Ord</th>
-                <th>Rótulo / Rota</th>
-                <th>Local / Contexto</th>
-                <th>Status</th>
-                <% if (podeEditarMenu) { %><th class="text-end pe-2">Ações</th><% } %>
-              </tr>
-            </thead>
-            <tbody>
-              <% listaMenus.forEach((m) => { %>
-                <% const ehProprioLinha = pertenceAoContexto(m); %>
-                <tr class="<%= m.ativo ? '' : 'table-secondary text-muted' %>">
-                  <td class="ps-2 small fw-bold"><%= m.ordem %></td>
-                  <td>
-                    <div class="fw-semibold small"><%= m.icone ? m.icone + ' ' : '' %><%= m.rotulo %></div>
-                    <code class="small"><%= m.rota %></code>
-                  </td>
-                  <td class="small">
-                    <span class="badge text-bg-info text-dark"><%= m.localizacao %></span>
-                    <span class="badge <%= ehProprioLinha ? 'text-bg-primary' : 'text-bg-secondary' %>">
-                      <%= ehProprioLinha ? `${m.projeto}/${m.contexto}` : 'Herdado (Node)' %>
-                    </span>
-                  </td>
-                  <td>
-                    <span class="badge <%= m.ativo ? 'bg-success' : 'text-bg-secondary' %>"><%= m.ativo ? 'Ativo' : 'Inativo' %></span>
-                  </td>
-                  <% if (podeEditarMenu) { %>
-                    <td class="text-end pe-2">
-                      <% if (ehProprioLinha) { %>
-                        <div class="d-inline-flex gap-1">
-                          <a href="/empresa?aba=menus&contexto=<%= contextoAtivoNav %>&menuId=<%= m.id %>" class="btn btn-xs btn-outline-primary py-0 px-2">Editar</a>
-                          <form method="post" action="/empresa/menus/<%= m.id %>/toggle" class="d-inline">
-                            <button type="submit" class="btn btn-xs btn-outline-warning py-0 px-2"><%= m.ativo ? 'Off' : 'On' %></button>
-                          </form>
-                          <form method="post" action="/empresa/menus/<%= m.id %>/excluir" class="d-inline" onsubmit="return confirm('Excluir este item?')">
-                            <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2">X</button>
-                          </form>
-                        </div>
-                      <% } else { %>
-                        <div class="d-inline-flex gap-1" title="Item global herdado — gerencie na aba Node">
-                          <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" disabled>Editar</button>
-                          <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" disabled><%= m.ativo ? 'Off' : 'On' %></button>
-                          <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" disabled>X</button>
-                        </div>
-                      <% } %>
-                    </td>
-                  <% } %>
-                </tr>
-              <% }); %>
-            </tbody>
-          </table>
-        </div>
       </div>
     </div>
   </div>

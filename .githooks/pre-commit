@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# =========================================================
+# ARQUIVO: fulltime-core/.githooks/pre-commit
+# DESCRICAO: Hook portatil de pre-commit (Auditoria Arquitetural FullTime)
+# TECNOLOGIAS: Bash, Node.js, Git
+# AUTOR: Felipe Rodrigues - FullTime Technology (2026)
+# =========================================================
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
+PROJ_NOME="$(basename "$REPO_ROOT")"
+AUDIT_JS="$REPO_ROOT/../fulltime-core/scripts/audit-arch.js"
+[ "$PROJ_NOME" = "fulltime-core" ] && AUDIT_JS="$REPO_ROOT/scripts/audit-arch.js"
+
+if [ -f "$AUDIT_JS" ]; then
+  echo "[pre-commit] Auditando arquitetura de $PROJ_NOME..."
+  node "$AUDIT_JS" --projeto "$PROJ_NOME" --detalhes --estrito || {
+    echo "[BLOQUEADO] Corrija os apontamentos arquiteturais acima antes do commit."
+    exit 1
+  }
+fi

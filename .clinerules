@@ -1,47 +1,28 @@
 # ==============================================================================
-# Arquivo: .clinerules / .github/copilot-instructions.md (Monorepo Raiz)
-# Título: Governança Unificada de IA, Arquitetura Hub-and-Spoke e Padrões FullTime
-# Tecnologias: Node.js, Express 5, EJS, MySQL, Bootstrap 5.3, ES6+, npm workspaces
+# Arquivo: .clinerules (Fonte Unica de Governanca IA - Hub @fulltime/core)
+# Titulo: Governanca Unificada de IA, Economia de Tokens e Critico Arquitetural
+# Tecnologias: Node.js, Express 5, EJS, MySQL, Bootstrap 5.3, ES6+, MCP, Skills
 # Temas: Light, Dark, Auto
-# Autor: Felipe Rodrigues - FullTime Technology
+# Autor: Felipe Rodrigues - FullTime Technology (2026)
 # ==============================================================================
 
-## 1. Heurística de Percepção de Contexto (MCP vs. Agent Skills)
-Antes de agir, classifique a natureza da tarefa para escolher o mecanismo adequado:
-- **Acionar Ferramentas MCP (`filesystem`, `git`, `memory`, `fetch`) quando:**
-  - Precisar inspecionar o estado atual de arquivos entre múltiplos pacotes (`fulltime-core` <-> satélites) ou ler `C:/Projetos/PENDENCIAS.txt`.
-  - Precisar verificar histórico Git, branches, diffs ou persistir decisões arquiteturais na memória (`memory`).
-  - Precisar validar schemas reais ou consultar documentação externa via `fetch`.
-- **Aplicar Agent Skills (`.github/skills/*/SKILL.md`) quando:**
-  - A tarefa envolver padrões estruturais determinísticos já codificados (ex.: `criar-modulo-crud`, `padrao-cabecalho-ejs`, `auditar-permissoes-fulltime`, `padrao-documentacao-e-comentarios`, `smart-search-fulltime`, `escopo-pdv`).
-  - O fluxo exigir protocolos operacionais sequenciais (ex.: `backup-seguro-fulltime` antes de edições em lote, `distribuir-usb-fulltime`, `release-multi-repo-fulltime`).
+## 1. Heuristica de Percepcao de Contexto & Economia de Tokens (MCP vs. Skills vs. Chat)
+Antes de invocar ferramentas, avalie o custo de contexto e selecione a camada mais leve:
+- **Camada 1 — Resposta Direta / Chat (0 ferramentas):** Duvidas conceituais, planejamento ou edicoes em trecho ja presente no contexto ativo.
+- **Camada 2 — Agent Skills (`.github/skills/*/SKILL.md`):** Padroes estruturais determinísticos e fluxos repetiveis (`criar-modulo-crud`, `padrao-cabecalho-ejs`, `auditar-permissoes-fulltime`, `padrao-documentacao-e-comentarios`, `smart-search-fulltime`, `escopo-pdv`, `backup-seguro-fulltime`, `distribuir-usb-fulltime`, `release-multi-repo-fulltime`, `sincronizar-git-fulltime`, `sincronizar-nucleo-fulltime`, `fulltime-core-oop`, `gerenciar-pendencias-fulltime`, `manter-readme-fulltime`).
+- **Camada 3 — Ferramentas MCP (`.vscode/mcp.json`):** Acionar somente quando houver necessidade real de leitura/escrita multi-projeto (`filesystem`), historico/diff (`git`), persistencia de decisoes (`memory`) ou consulta externa (`fetch`). Prefira leituras pontuais a varreduras amplas para economizar tokens.
 
-## 2. Crítico Arquitetural (DRY vs. Resiliência e Failover)
-Atue como revisor arquitetural rigoroso antes de escrever ou duplicar código:
-- **Combate à Duplicação Desnecessária (DRY no `@fulltime/core`):**
-  - Nunca recrie middlewares, helpers de validação, schemas base, partials de layout (`head`, `nav-sistema`, `footer`, `scripts`) ou regras de negócio compartilhadas dentro dos satélites (`fulltime-ERP`, `fulltime-apps`, `fulltime-node`).
-  - Importe sempre via pacote do workspace `@fulltime/core` (`npm workspaces`).
-  - Satélites **nunca** importam arquivos diretamente de outros satélites (isolamento estrito Hub-and-Spoke).
-- **Preservação de Redundância para Resiliência (NÃO remover como "duplicata"):**
-  - Diferencie duplicação de código de **redundância arquitetural intencional** voltada a disponibilidade e tolerância a falhas:
-    - Instâncias paralelas no cluster Node (`3001`–`3064`) balanceadas pelo NGINX (`ip_hash`, `max_fails=3`).
-    - Página estática de contingência (`public/503.html`) e fallbacks offline.
-    - Espelhamento validado por SHA-256 (`sincronizar_pendrive.bat`) entre armazenamento local (`C:\Projetos`) e mídia portátil (`D:\dev`).
+## 2. Critico Arquitetural (DRY no @fulltime/core vs. Redundancia de Resiliencia)
+Avalie obrigatoriamente toda nova implementacao antes de escrever codigo:
+- **Combate a Duplicacao Desnecessaria (Violacao DRY):**
+  - Centralize middlewares, helpers, partials (`head`, `navbar-sistema`, `footer`, `scripts`), schemas e regras compartilhadas exclusivamente no hub `@fulltime/core`.
+  - Satelites (`fulltime-ERP`, `fulltime-apps`, `fulltime-node`, `fulltime-pdv`) nunca importam arquivos diretamente de outros satelites (Hub-and-Spoke estrito).
+  - Se detectar codigo duplicavel, critique antes e ofereca refatoracao modular via `@fulltime/core`.
+- **Preservacao de Redundancia Arquitetural Intencional (Resiliencia / Failover):**
+  - Nunca trate como duplicata a ser removida: instancias paralelas do cluster Node (`3001`-`3064`) com NGINX (`ip_hash`, `max_fails=3`), fallback offline (`public/503.html`), dual-link ou espelhamento SHA-256 (`C:\Projetos` <-> `D:\dev`).
 
-## 3. Integridade, Cabeçalho e Escopo
-- **Zero Truncamento:** NUNCA trunque, omita ou resuma código-fonte (`// ... resto do código` é estritamente proibido).
-- **Cabeçalho Obrigatório:** Todo arquivo novo ou refatorado deve conter caminho, descrição, tecnologias, temas (`Light, Dark, Auto`) e autor (`Felipe Rodrigues - FullTime Technology`).
-- **Isolamento de PDV (`escopo-pdv`):** Nunca altere arquivos ligados ao PDV sem perguntar explicitamente antes.
-- **Backup Preventivo:** Sempre crie snapshot em `.tmp-backups/` antes de modificações em lote e valide com `node --check`.
-
-## 4. Padrões Técnicos (Backend, Frontend e Multiplataforma)
-- **Backend:** Estenda `FullTimeServer` (`@fulltime/core`). Use MySQL (`fulltime_db`) com queries parametrizadas (`?`).
-- **Frontend:** JavaScript ES6+ (`const`/`let`, proibido `var`). Eventos DOM centralizados em `FTDomBus` (`data-ft-*`, proibido `onclick=` inline ou `addEventListener` solto). Zero cores hard-coded em EJS/CSS (usar variáveis Bootstrap 5.3 alimentadas por `temas_sistema`).
-- **Multiplataforma:** Scripts `.sh` obrigatoriamente em UTF-8 sem BOM com quebra de linha LF (`\n`).
-- **Documentação:** Seguir `padrao-documentacao-e-comentarios` (**Português (Inglês)** + *O que é* + *Como implementamos no FullTime*).
-
-
-## 5. Compatibilidade Estrita de Terminal (PowerShell, Linux Bash e Android Termux)
-- **Proibido Inline Complexo:** Nunca passe blocos multilinhas com aspas, crases ou HTML dentro de `node -e` ou `bash -c`. Grave sempre um arquivo temporário (ex.: `_tmp_script.js`), execute com `node` e apague em seguida.
-- **Windows (PowerShell):** Grave arquivos em UTF-8 sem BOM usando `[System.IO.File]::WriteAllText` com `UTF8Encoding($false)`.
-- **Unix / Linux / Android Termux:** Use heredoc com delimitador entre aspas simples (`cat << 'EOF' > arquivo`), terminação de linha `LF` (`\n`), `chmod +x` e resolução dinâmica de diretório (`BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"`) respeitando `$PREFIX`.
+## 3. Integridade, Cabecalho, Escopo e Terminal
+- **Zero Truncamento:** Nunca omita trechos com `// ... resto do codigo`.
+- **Cabecalho Obrigatorio:** Arquivo, descricao, tecnologias, temas (`Light, Dark, Auto`) e autor `Felipe Rodrigues - FullTime Technology (2026)`.
+- **Isolamento PDV (`escopo-pdv`):** Pergunte explicitamente a qual projeto (`fulltime-pdv`, `fulltime-node`, `fulltime-apps`) a mudanca se aplica antes de editar rotas/views/js de PDV.
+- **Compatibilidade de Terminal:** Proibido multiline complexo em `node -e` ou `bash -c`; use arquivos temporarios e grave `.sh` em UTF-8 sem BOM + LF (`\n`).

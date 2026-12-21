@@ -1,8 +1,22 @@
-<!-- ARQUIVO: fulltime-core/views/partials/grid-arquitetura-3x3.ejs | Autor: Felipe Rodrigues - FullTime Technology -->
+<!-- =========================================================
+  ARQUIVO: fulltime-core/views/partials/grid-arquitetura-3x3.ejs
+  DESCRIÇÃO: Matriz arquitetural 3x3 e status operacional da Retaguarda
+  TECNOLOGIAS: HTML5, CSS3, Bootstrap 5.3, EJS
+  TEMA: Light, Dark, Auto
+  AUTOR: Felipe Rodrigues - FullTime Technology (2026)
+========================================================= -->
+<%
+  const usrGrid = (typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null;
+  const perfilGrid = usrGrid ? String(usrGrid.perfil || 'operador').toUpperCase() : 'VISITANTE';
+  const deptoGrid = usrGrid ? String(usrGrid.departamento || 'geral') : '-';
+%>
 <section class="container my-4 text-start" aria-label="Matriz Arquitetural FullTime">
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h2 class="h5 mb-0 fw-semibold">Matriz Arquitetural &amp; Status (3x3)</h2>
-    <span class="badge text-bg-success">Sistema Online</span>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge text-bg-primary">Perfil: <%= perfilGrid %> (<%= deptoGrid %>)</span>
+      <span class="badge text-bg-success">Sistema Online</span>
+    </div>
   </div>
   <div class="row row-cols-1 row-cols-md-3 g-3">
     <div class="col"><div class="card h-100 border-primary shadow-sm">
@@ -14,7 +28,7 @@
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">FTDomBus (ft-dom-events.js)</h3><p class="card-text small text-body-secondary mb-0">Delegação centralizada de eventos no DOM sem listeners soltos.</p></div>
     </div></div>
     <div class="col"><div class="card h-100 border-primary shadow-sm">
-      <div class="card-header fw-semibold text-primary-emphasis">3. Inteligência & AX</div>
+      <div class="card-header fw-semibold text-primary-emphasis">3. Inteligência &amp; AX</div>
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">llms.txt + Smart Search</h3><p class="card-text small text-body-secondary mb-0">Manifesto semântico para agentes IA e busca inteligente.</p></div>
     </div></div>
     <div class="col"><div class="card h-100 border-success shadow-sm">
@@ -22,15 +36,15 @@
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">FullTimeServer (@fulltime/core)</h3><p class="card-text small text-body-secondary mb-0">Herança modular, cascata de views/assets e isolamento entre satélites.</p></div>
     </div></div>
     <div class="col"><div class="card h-100 border-success shadow-sm">
-      <div class="card-header fw-semibold text-success-emphasis">5. Segurança & RBAC</div>
+      <div class="card-header fw-semibold text-success-emphasis">5. Segurança &amp; RBAC</div>
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">Sessão MySQL + Permissões</h3><p class="card-text small text-body-secondary mb-0">Hash PBKDF2/scrypt, controle granular por departamento e perfil.</p></div>
     </div></div>
     <div class="col"><div class="card h-100 border-success shadow-sm">
-      <div class="card-header fw-semibold text-success-emphasis">6. Guardrails & CI</div>
+      <div class="card-header fw-semibold text-success-emphasis">6. Guardrails &amp; CI</div>
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">audit-arch + pre-commit</h3><p class="card-text small text-body-secondary mb-0">Auditoria estática automática, smoke test e gerador CRUD.</p></div>
     </div></div>
     <div class="col"><div class="card h-100 border-warning shadow-sm">
-      <div class="card-header fw-semibold text-warning-emphasis">7. APIs & Integração</div>
+      <div class="card-header fw-semibold text-warning-emphasis">7. APIs &amp; Integração</div>
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">REST + /api/graphql</h3><p class="card-text small text-body-secondary mb-0">Endpoints JSON, consultas tipadas GraphQL e healthcheck.</p></div>
     </div></div>
     <div class="col"><div class="card h-100 border-warning shadow-sm">
@@ -38,7 +52,7 @@
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">MySQL2 + Pool + .env</h3><p class="card-text small text-body-secondary mb-0">Conexão parametrizada, schemas automáticos e sincronia .env.</p></div>
     </div></div>
     <div class="col"><div class="card h-100 border-warning shadow-sm">
-      <div class="card-header fw-semibold text-warning-emphasis">9. Infra & Portabilidade</div>
+      <div class="card-header fw-semibold text-warning-emphasis">9. Infra &amp; Portabilidade</div>
       <div class="card-body py-2"><h3 class="h6 card-title mb-1">Nginx 503 + Multi-OS</h3><p class="card-text small text-body-secondary mb-0">Proxy reverso com fallback 503.html para Windows, Linux e Termux.</p></div>
     </div></div>
   </div>
