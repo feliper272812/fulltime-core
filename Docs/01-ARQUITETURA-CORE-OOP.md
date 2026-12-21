@@ -77,3 +77,7 @@ classDiagram
 
 Para evitar duplicação de `node_modules` entre `fulltime-core` e os projetos filhos (mantendo o ambiente portátil leve para pendrive e Termux), `FullTimeServer` e `criarShared` utilizam `Module.createRequire(path.join(rootDir, 'package.json'))`. Assim, o núcleo resolve `express`, `mysql2`, `pino` e `express-session` diretamente a partir do projeto que o instanciou.
 
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **01. Arquitetura Hub-and-Spoke | 02. Herança Modular e Cascata | 04. Manipulação Padronizada de Erros**.

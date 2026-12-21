@@ -59,3 +59,8 @@
 | **fetch** | `.vscode/mcp.json` | `npx -y mcp-fetch-server` | Acionar sob demanda conforme heuristica de economia de tokens. |
 | **memory** | `.vscode/mcp.json` | `npx -y @modelcontextprotocol/server-memory` | Acionar sob demanda conforme heuristica de economia de tokens. |
 | **git** | `.vscode/mcp.json` | `npx -y @modelcontextprotocol/server-git` | Acionar sob demanda conforme heuristica de economia de tokens. |
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **13. Governança IA Unificada e Economia de Tokens | 14. Crítico Arquitetural: DRY vs. Resiliência**.

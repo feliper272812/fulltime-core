@@ -57,3 +57,8 @@ flowchart LR
   * **Redução de Redundância e Peso (`fulltime-pdv` e Partials Centralizados):** Extrair o `fulltime-pdv` como satélite enxuto (apenas 14 arquivos próprios) e eliminar ~900 linhas de partials duplicados reduziu o consumo de RAM por instância Node.js — permitindo rodar o PDV em celulares Android (Termux) sem carregar o peso do ERP inteiro.
   * **Sincronização Seletiva SHA-256 (`sincronizar_pendrive.ps1`):** Em vez de copiar milhares de arquivos cegamente a cada backup no pendrive `D:\dev`, a comparação por tamanho/hash pula mais de **1.150 arquivos idênticos** em ~4 segundos, poupando escrita em memória flash e tempo de espera.
   * **Modo Desenvolvimento Cirúrgico (`npx --no-install nodemon`):** Evita consultas externas ao registro NPM e reinicia apenas a instância ativa ao salvar alterações.
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **16. Proxy Reverso, Balanceamento e Contingência 503**.

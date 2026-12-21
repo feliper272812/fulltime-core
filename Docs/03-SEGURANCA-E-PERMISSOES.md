@@ -109,5 +109,7 @@ flowchart LR
 * **Sessão Persistente:** Gerenciada pelo `express-mysql-session` (`tabela express_sessions`) com cookies `HttpOnly`, `SameSite=lax` e segredo gerado automaticamente em `data/session-secret`.
 * **Sanitização de Logs:** Cabeçalhos `authorization`, `cookie` e o campo `req.body.senha` são automaticamente mascarados como `[OCULTO]` pelo Pino Logger.
 
+---
 
-
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **05. Matriz Arquitetural 3x3 | 07. Navegação Dirigida por Dados | 11. Controle de Acesso Híbrido e Granular (RBAC)**.

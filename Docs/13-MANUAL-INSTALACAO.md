@@ -15,3 +15,8 @@ ginx/ na mesma raiz dos repositórios (C:\Projetos ou D:\dev).
 ## 3. Android (Termux)
 1. Executar sempre com prefixo ./ na raiz do projeto: ./iniciar_ambiente.sh e ./parar_ambiente.sh.
 2. Criar atalhos globais: ln -sf ~/projetos/iniciar_ambiente.sh /bin/iniciar_ambiente.
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **09. Multi-Empresa e Marca Branca | 18. Empacotamento Portátil e GitHub Releases**.

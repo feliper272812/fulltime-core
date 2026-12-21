@@ -10,3 +10,8 @@
 ## 2. Fluxo de Validação Antes do Commit
 1. Rodar `auditar_sistema.bat` (ou `node fulltime-core/scripts/audit-arch.js --estrito`) -> exige **0 apontamentos**.
 2. O hook portátil `.git/hooks/pre-commit` executa a auditoria automaticamente a cada `git commit`.
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **13. Governança IA Unificada | 14. Crítico Arquitetural: DRY vs. Resiliência**.

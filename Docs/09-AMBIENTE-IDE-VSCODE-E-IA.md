@@ -10,3 +10,8 @@
 - **Agentes Multi-arquivo / MCP:** **Cline** (configurado com `.clinerules` e `.vscode/mcp.json` usando provedores gratuitos como Google Gemini ou Groq).
 - **Terminal Multiplataforma (Windows / Linux / Android Termux):** **Aider** (`aider --model gemini/gemini-2.5-flash`) para refatoração e commits assistidos direto no terminal.
 - **Backup de Extensões:** Exportar lista com `code --list-extensions > extensoes.txt` e restaurar via script portátil.
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **12. Experiência para Agentes IA (AX) | 13. Governança IA Unificada e Economia de Tokens**.

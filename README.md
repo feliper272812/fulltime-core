@@ -30,6 +30,7 @@ Núcleo compartilhado Orientado a Objetos (OOP) do ecossistema **FullTime Techno
 - [13 — Manual Completo de Instalação](./Docs/13-MANUAL-INSTALACAO.md)
 - [14 — Manual de Implementação e Desenvolvimento](./Docs/14-MANUAL-IMPLEMENTACAO-E-DESENVOLVIMENTO.md)
 - [15 — Desempenho, Eficiência e Otimização](./Docs/15-DESEMPENHO-E-OTIMIZACAO.md)
+- [16 — Glossário de Conceitos e Recursos](./Docs/16-GLOSSARIO-CONCEITOS-E-RECURSOS.md)
 - [Guia Node.js no Android (Termux)](./Docs/guia-nodejs-android-termux.md)
 - [Configuração de DNS](./Docs/DNS.md)
 - [Manual de Configuração de Hosts Remotos](./Docs/MANUAL-HOSTS-REMOTOS.md)

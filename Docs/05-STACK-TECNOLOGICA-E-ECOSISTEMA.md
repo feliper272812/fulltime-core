@@ -109,3 +109,8 @@ flowchart LR
     style C8 fill:#b45309,stroke:#78350f,color:#fff
     style C9 fill:#1f2937,stroke:#4b5563,color:#fff
 ```
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **08. Temas Dinâmicos via Variáveis CSS | 12. Experiência para Agentes IA (AX)**.

@@ -31,3 +31,8 @@ Os scripts da raiz aceitam modo (`prod` ou `dev`), produto (`erp`, `apps`, `node
    - `ln -sf ~/projetos/iniciar_ambiente.sh $PREFIX/bin/iniciar_ambiente`
    - `ln -sf ~/projetos/parar_ambiente.sh $PREFIX/bin/parar_ambiente`
 3. Limpar arquivos temporários (`rm -f ~/storage/downloads/usuarios_backup.sql`).
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **17. Autodeteção Dinâmica | 18. Empacotamento Portátil e Releases | 19. Sincronização SHA-256 | 20. Provisão Multiplataforma**.

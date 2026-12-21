@@ -12,3 +12,8 @@ ode fulltime-core/scripts/novo-modulo.js <modulo> [satelite]) para criar schema 
 px --no-install nodemon server.js para recarregamento automático.
 - **Guardrails Pré-Commit:** Rodar uditar_sistema.bat (udit-arch.js --estrito) antes do commit; o hook .git/hooks/pre-commit bloqueia ar, SQL concatenado, acoplamento entre satélites e CRLF em .sh.
 - **Sincronização Portátil:** Rodar sincronizar_pendrive.bat para espelhar C:\Projetos <-> D:\dev via SHA-256.
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **02. Herança Modular | 04. Manipulação Padronizada de Erros | 08. Temas Dinâmicos | 10. Busca Inteligente**.

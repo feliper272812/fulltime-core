@@ -20,3 +20,8 @@ ode_modules/.git (-CheckOnly, -Reverso, -SemEnv, -Projeto). |
 | criar_modulo.bat (
 ovo-modulo.js) | Multiplataforma | Gera schema MySQL e rota Express com RBAC e seções comentadas. |
 | 	estar_smoke.bat (	est-smoke.js) | Multiplataforma | Teste de fumaça pós-start (/, /llms.txt, /503.html, /usuarios, /api/graphql). |
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **03. Guardrails Automatizados | 19. Sincronização Íntegra SHA-256**.

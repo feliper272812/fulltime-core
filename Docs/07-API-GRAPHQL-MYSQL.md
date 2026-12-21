@@ -40,3 +40,8 @@ Para ativar no servidor base (`fulltime-core/src/FullTimeServer.js`):
 const { criarGraphqlRouter } = require('../routes/graphqlRoutes');
 this.app.use('/api/graphql', criarGraphqlRouter(this.pool));
 ```
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **15. API GraphQL Centralizada**.

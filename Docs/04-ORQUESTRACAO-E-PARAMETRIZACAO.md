@@ -91,3 +91,8 @@ Para garantir convivência segura com outros servidores Node.js, Nginx ou MySQL 
 * `npm --prefix fulltime-core run audit:arch` — Auditor arquitetural que verifica padrão `LF` em `.sh`, ES6+ (`const`/`let`), delegação `FTDomBus`, SQL parametrizado e UFs centralizadas.
 * `npm --prefix fulltime-core run test:smoke` — Smoke test automatizado pós-start (valida rotas públicas, bloqueios RBAC, `llms.txt` e `/api/graphql`).
 * `npm --prefix fulltime-core run novo:modulo <nome> [projeto]` — Gera o esqueleto inicial (`schema` MySQL + rota Express com RBAC) para novos cadastros.
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **09. Multi-Empresa e Marca Branca | 16. Proxy Reverso e Contingência 503 | 17. Autodeteção Dinâmica de Ambiente**.

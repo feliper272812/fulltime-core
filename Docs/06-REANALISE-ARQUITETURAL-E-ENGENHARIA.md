@@ -12,3 +12,8 @@
 
 ## 3. Guardrails Automatizados (Static Code Guardrails)
 - Auditoria estática via scripts/audit-arch.js e hook portátil .git/hooks/pre-commit exigindo 0 apontamentos.
+
+---
+
+## 🔗 Conceitos Relacionados no Glossário
+- Consulte as definições conceituais (**O que é e o que significa**) em [16 — Glossário de Conceitos e Recursos](./16-GLOSSARIO-CONCEITOS-E-RECURSOS.md): **01. Arquitetura Hub-and-Spoke | 03. Guardrails Automatizados | 05. Matriz 3x3 | 14. Crítico DRY vs. Resiliência**.
