@@ -312,6 +312,8 @@ class FullTimeServer {
 
       const { garantirTabelaMenus } = this._requireModulo('private/js/menu-schema');
       await garantirTabelaMenus(conn);
+      const { garantirIndices } = this._requireModulo('private/js/db-indices');
+      await garantirIndices(conn);
       await this.onInitDatabase(conn);
     } finally {
       await conn.end();

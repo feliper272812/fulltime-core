@@ -33,7 +33,8 @@ const CREATE_EMPRESAS_TABLE_SQL = `
     about_logotipo VARCHAR(255) DEFAULT '/images/Logotipos/logob-2-fundo-preto.png',
     ativa TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_empresas_ativa (ativa)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 

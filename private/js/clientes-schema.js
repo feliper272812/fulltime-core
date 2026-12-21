@@ -33,7 +33,9 @@ const CREATE_TABLE_CLIENTES_SQL = `
     data_alteracao DATETIME(3) NOT NULL,
     INDEX idx_clientes_tipo (tipo),
     INDEX idx_clientes_nome_razao (nome_razao),
-    INDEX idx_clientes_nome_fantasia (nome_fantasia)
+    INDEX idx_clientes_nome_fantasia (nome_fantasia),
+    INDEX idx_clientes_cidade_uf (cidade, estado),
+    INDEX idx_clientes_data_cadastro (data_cadastro)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 

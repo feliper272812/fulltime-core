@@ -14,7 +14,8 @@ const CREATE_MENU_SISTEMA_SQL = `
     estilo_destaque VARCHAR(30) DEFAULT 'padrao',
     ativo TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_menu_sistema_contexto_loc_ordem (contexto, localizacao, ativo, ordem)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 

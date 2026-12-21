@@ -26,7 +26,9 @@ const CREATE_TABLE_ORDENS_SERVICO_SQL = `
     data_alteracao DATETIME(3) NOT NULL,
     INDEX idx_ordens_servico_cliente (cliente_nome),
     INDEX idx_ordens_servico_status (status),
-    INDEX idx_ordens_servico_data (data_abertura)
+    INDEX idx_ordens_servico_data (data_abertura),
+    INDEX idx_ordens_servico_status_data (status, data_abertura),
+    INDEX idx_ordens_servico_prioridade (prioridade)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 

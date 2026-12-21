@@ -27,7 +27,9 @@ const CREATE_TABLE_FORNECEDORES_SQL = `
     data_cadastro DATETIME(3) NOT NULL,
     data_alteracao DATETIME(3) NOT NULL,
     INDEX idx_fornecedores_razao (razao_social),
-    INDEX idx_fornecedores_fantasia (nome_fantasia)
+    INDEX idx_fornecedores_fantasia (nome_fantasia),
+    INDEX idx_fornecedores_cidade_uf (cidade, estado),
+    INDEX idx_fornecedores_data_cadastro (data_cadastro)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 

@@ -27,7 +27,10 @@ const CREATE_TABLE_PRODUTOS_SQL = `
     data_cadastro DATETIME(3) NOT NULL,
     data_alteracao DATETIME(3) NOT NULL,
     INDEX idx_produtos_nome (nome),
-    INDEX idx_produtos_categoria (categoria)
+    INDEX idx_produtos_categoria (categoria),
+    INDEX idx_produtos_status (status),
+    INDEX idx_produtos_marca (marca),
+    INDEX idx_produtos_estoque (status, estoque, estoque_minimo)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 

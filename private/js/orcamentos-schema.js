@@ -9,7 +9,8 @@ const CREATE_TABLE_ORCAMENTOS_SQL = `
     valor_total DECIMAL(14,2) NOT NULL,
     data_cadastro DATETIME(3) NOT NULL,
     data_alteracao DATETIME(3) NOT NULL,
-    INDEX idx_orcamentos_cliente (cliente)
+    INDEX idx_orcamentos_cliente (cliente),
+    INDEX idx_orcamentos_data_cadastro (data_cadastro)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 `;
 

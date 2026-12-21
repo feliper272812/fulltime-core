@@ -1,4 +1,10 @@
-<%# ARQUIVO: fulltime-core/views/partials/ui-tab.ejs | Gerador Data-Driven TAB | Autor: Felipe Rodrigues (2026) #%>
+<%# =========================================================
+   ARQUIVO: fulltime-core/views/partials/ui-tab.ejs
+   DESCRIÇÃO: Gerador Data-Driven de tabelas (TAB) com paginação híbrida
+   TECNOLOGIAS: EJS, HTML5, Bootstrap 5.3
+   TEMA: Light / Dark / Auto (herdado do layout pai)
+   AUTOR: Felipe Rodrigues - FullTime Technology (2026)
+   ========================================================= #%>
 <%
   const colsTab = Array.isArray(schema?.colunasTab) ? schema.colunasTab : [];
   const regsTab = Array.isArray(registros) ? registros : [];
@@ -6,6 +12,19 @@
   const pEdit = typeof podeEditar !== 'undefined' ? podeEditar : true;
   const pView = typeof podeVisualizar !== 'undefined' ? podeVisualizar : true;
   const pDel = typeof podeExcluir !== 'undefined' ? podeExcluir : false;
+  const pag = (typeof paginacao !== 'undefined' && paginacao) ? paginacao : null;
+
+  function urlPaginacao(alvoPage, alvoLimit) {
+    const params = new URLSearchParams(pag?.queryBase || '');
+    if (alvoLimit !== undefined && alvoLimit !== null) {
+      if (alvoLimit === 0 || alvoLimit === 'todos') params.set('limit', 'todos');
+      else params.set('limit', String(alvoLimit));
+    }
+    if (alvoPage && alvoPage > 1) params.set('page', String(alvoPage));
+    else params.delete('page');
+    const qs = params.toString();
+    return qs ? `${baseUrlTab}?${qs}` : baseUrlTab;
+  }
 %>
 <div class="table-responsive table-scroll shadow-sm rounded border bg-body">
   <table class="table table-striped table-hover table-sm align-middle text-nowrap mb-0">
@@ -16,6 +35,13 @@
       </tr>
     </thead>
     <tbody>
+      <% if (!regsTab.length) { %>
+        <tr>
+          <td colspan="<%= colsTab.length + 1 %>" class="text-center text-body-secondary py-4">
+            Nenhum registro encontrado para os filtros informados.
+          </td>
+        </tr>
+      <% } %>
       <% regsTab.forEach(row => { %>
         <tr>
           <td class="ps-2 text-nowrap">
@@ -35,3 +61,37 @@
     </tbody>
   </table>
 </div>
+
+<% if (pag && pag.total > 0) { %>
+  <nav aria-label="Paginação da tabela" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 px-1 small text-body-secondary">
+    <div>
+      Mostrando <strong><%= pag.inicio %></strong>–<strong><%= pag.fim %></strong> de <strong><%= pag.total %></strong> registro(s)
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Itens por página">
+        <% [10, 25, 50, 100].forEach(qtd => { const ativoQtd = !pag.exibirTodos && pag.limit === qtd; %>
+          <a class="btn <%= ativoQtd ? 'btn-secondary' : 'btn-outline-secondary' %>" href="<%= urlPaginacao(1, qtd) %>"><%= qtd %></a>
+        <% }) %>
+        <a class="btn <%= pag.exibirTodos ? 'btn-secondary' : 'btn-outline-secondary' %>" href="<%= urlPaginacao(1, 'todos') %>">Todos</a>
+      </div>
+      <% if (!pag.exibirTodos && pag.totalPages > 1) {
+        const janelaInicio = Math.max(1, pag.page - 2);
+        const janelaFim = Math.min(pag.totalPages, pag.page + 2);
+      %>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item <%= pag.hasPrev ? '' : 'disabled' %>">
+            <a class="page-link" href="<%= pag.hasPrev ? urlPaginacao(pag.page - 1, pag.limit) : '#' %>" aria-label="Anterior">&laquo;</a>
+          </li>
+          <% for (let p = janelaInicio; p <= janelaFim; p++) { %>
+            <li class="page-item <%= p === pag.page ? 'active' : '' %>">
+              <a class="page-link" href="<%= urlPaginacao(p, pag.limit) %>"><%= p %></a>
+            </li>
+          <% } %>
+          <li class="page-item <%= pag.hasNext ? '' : 'disabled' %>">
+            <a class="page-link" href="<%= pag.hasNext ? urlPaginacao(pag.page + 1, pag.limit) : '#' %>" aria-label="Próxima">&raquo;</a>
+          </li>
+        </ul>
+      <% } %>
+    </div>
+  </nav>
+<% } %>
