@@ -151,6 +151,8 @@ class FullTimeServer {
     }));
 
     this.app.set('view engine', 'ejs');
+    const isProdView = ['prod', 'production'].includes(String(process.env.NODE_ENV || '').toLowerCase());
+    this.app.set('view cache', isProdView);
     const vDirs = [path.join(this.rootDir, 'views')];
     if (this.rootDir !== this.coreDir) {
       vDirs.push(path.join(this.coreDir, 'views'));
