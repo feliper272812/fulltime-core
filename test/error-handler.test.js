@@ -8,6 +8,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('path');
 const express = require('express');
 const {
   AppError,
@@ -18,6 +19,8 @@ const {
 
 function criarServidorTeste() {
   const app = express();
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, '../views'));
   const loggerSilencioso = { error: () => {}, warn: () => {} };
 
   app.get('/api/erro-operacional', (_req, _res, next) => {

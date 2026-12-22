@@ -9,11 +9,20 @@
 ```mermaid
 flowchart LR
     Cliente["Navegador / Dispositivo Móvel<br/>Cache HTTP + FTDomBus (Ouvinte Único)"] -->|HTTP / Keep-Alive| Nginx["Nginx Reverse Proxy (8080)<br/>Entrega Estática em C + Failover"]
-    Nginx -->|Load Balance<br/>3001..3004| Node["Instância Satélite (Spoke)<br/>FullTimeServer + Partials em Cascata"]
-    Node -->|Pool Persistente<br/>mysql2/promise| MySQL[("MySQL / MariaDB<br/>fulltime_db")]
+    Nginx -->|Porta 3001| N1["Node.js Instância 1 (3001)<br/>FullTimeServer + Partials"]
+    Nginx -->|Porta 3002| N2["Node.js Instância 2 (3002)<br/>FullTimeServer + Partials"]
+    Nginx -->|Porta 3003| N3["Node.js Instância 3 (3003)<br/>FullTimeServer + Partials"]
+    Nginx -->|Porta 3004| N4["Node.js Instância 4 (3004)<br/>FullTimeServer + Partials"]
+    N1 -->|Pool Persistente 1| MySQL[("MySQL / MariaDB<br/>fulltime_db")]
+    N2 -->|Pool Persistente 2| MySQL
+    N3 -->|Pool Persistente 3| MySQL
+    N4 -->|Pool Persistente 4| MySQL
 
     style Nginx fill:#6f42c1,stroke:#3d1f7a,color:#fff,stroke-width:2px
-    style Node fill:#339933,stroke:#1b5e20,color:#fff
+    style N1 fill:#339933,stroke:#1b5e20,color:#fff
+    style N2 fill:#339933,stroke:#1b5e20,color:#fff
+    style N3 fill:#339933,stroke:#1b5e20,color:#fff
+    style N4 fill:#339933,stroke:#1b5e20,color:#fff
     style MySQL fill:#00758F,stroke:#003b49,color:#fff,stroke-width:2px
 ```
 
