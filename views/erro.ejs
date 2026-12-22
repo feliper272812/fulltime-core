@@ -2,29 +2,169 @@
   ARQUIVO: fulltime-core/views/erro.ejs
   DESCRIÇÃO: Página Padronizada de Exibição de Erros HTTP/Operacionais
   TECNOLOGIAS: HTML5, CSS3, Bootstrap 5.3, EJS
-  TEMAS: Light, Dark, Auto
+  TEMAS: Light, Dark, Auto (Estilo Esmeralda Translúcido + White-Label)
   AUTOR: Felipe Rodrigues - FullTime Technology (2026)
 ========================================================= -->
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="auto">
 <head>
-  <%- include('partials/head', { pageTitle: `Erro ${erro.statusCode} | FullTime Technology` }) %>
+  <%
+    const empErro = (typeof empresa !== 'undefined' && empresa)
+      ? empresa
+      : ((typeof locals !== 'undefined' && locals.empresa)
+        ? locals.empresa
+        : ((typeof empresaAtiva !== 'undefined' && empresaAtiva) ? empresaAtiva : {}));
+
+    const logoSistemaErro = empErro.logotipoSistema || '/images/Logotipos/logob-1-transparente.png';
+    const nomeEmpresaErro = empErro.nomeFantasia || 'FullTime Technology';
+  %>
+  <%- include('partials/head', { pageTitle: `Erro ${erro.statusCode} | ${nomeEmpresaErro}` }) %>
+  <style>
+    .ft-erro-wrapper {
+      position: relative;
+      background-color: #0b131e;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(5, 150, 105, 0.16) 0%, transparent 50%),
+        linear-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #f8fafc;
+    }
+
+    [data-bs-theme="light"] .ft-erro-wrapper {
+      background-color: #ecfdf5;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.18) 0%, transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(5, 150, 105, 0.12) 0%, transparent 55%),
+        linear-gradient(rgba(16, 185, 129, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.09) 1px, transparent 1px);
+      color: #0f172a;
+    }
+
+    .ft-erro-card {
+      background: rgba(15, 28, 36, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    [data-bs-theme="light"] .ft-erro-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 20px 40px rgba(6, 78, 59, 0.12);
+    }
+
+    .ft-erro-icon-box {
+      width: 72px;
+      height: 72px;
+      padding: 8px;
+      border-radius: 1rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+      overflow: hidden;
+    }
+
+    .ft-erro-icon-box img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .ft-erro-brand {
+      letter-spacing: 0.16em;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    [data-bs-theme="light"] .ft-erro-brand {
+      color: #334155;
+    }
+
+    .ft-erro-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #cbd5e1;
+    }
+
+    [data-bs-theme="light"] .ft-erro-status-pill {
+      background: rgba(236, 253, 245, 0.9);
+      color: #065f46;
+    }
+
+    .ft-erro-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    .btn-ft-emerald {
+      background-color: #10b981;
+      border-color: #10b981;
+      color: #052e16;
+      font-weight: 600;
+    }
+
+    .btn-ft-emerald:hover {
+      background-color: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+  </style>
 </head>
-<body class="bg-body-tertiary d-flex flex-column min-vh-100" style="padding-top: 72px; padding-bottom: 48px;">
+<body class="ft-erro-wrapper d-flex flex-column min-vh-100" style="padding-top: 72px; padding-bottom: 48px;">
   <%- include('partials/navbar') %>
-  <main class="container my-auto">
+  <main class="container my-auto py-4">
     <div class="row justify-content-center">
-      <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm border-0">
-          <div class="card-body p-4 p-md-5 text-center">
-            <span class="badge text-bg-danger mb-2"><%= erro.codigo %></span>
-            <h1 class="display-4 fw-bold text-body-emphasis mb-2"><%= erro.statusCode %></h1>
-            <p class="lead text-body-secondary mb-3"><%= erro.mensagem %></p>
-            <p class="small text-body-secondary mb-4">Rota solicitada: <code><%= rota %></code></p>
-            <div class="d-flex justify-content-center gap-2">
-              <button type="button" class="btn btn-outline-secondary" data-ft-action="voltarPagina">← Voltar</button>
-              <a href="/" class="btn btn-primary">Ir para o Início</a>
-            </div>
+      <div class="col-md-9 col-lg-6">
+        <div class="ft-erro-card p-4 p-md-5 text-center">
+          <div class="ft-erro-icon-box mb-3">
+            <img src="<%= logoSistemaErro %>" alt="<%= nomeEmpresaErro %>">
+          </div>
+
+          <div class="mb-3">
+            <div class="ft-erro-brand fw-bold text-uppercase"><%= nomeEmpresaErro %></div>
+          </div>
+
+          <h1 class="display-3 fw-bold mb-2" style="color: #10b981;"><%= erro.statusCode %></h1>
+          <p class="lead mb-3 opacity-90"><%= erro.mensagem %></p>
+
+          <p class="small opacity-75 mb-4">
+            Rota solicitada: <code class="px-2 py-1 rounded bg-dark bg-opacity-50 text-info"><%= rota %></code>
+          </p>
+
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <button type="button" class="btn btn-outline-light px-4" data-ft-action="voltarPagina">
+              ← Voltar
+            </button>
+            <a href="/" class="btn btn-ft-emerald px-4">
+              Ir para o Início
+            </a>
+          </div>
+
+          <div class="pt-3 border-top border-success border-opacity-25">
+            <span class="ft-erro-status-pill">
+              <span class="ft-erro-dot"></span>
+              <span><%= erro.codigo || 'ROTA NÃO ENCONTRADA' %></span>
+            </span>
           </div>
         </div>
       </div>
