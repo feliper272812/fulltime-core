@@ -3,7 +3,7 @@
 
 ## 1. Arquitetura Núcleo e Satélites (Hub-and-Spoke)
 - **O que é e o que significa:** Topologia modular onde um núcleo central (Hub) concentra infraestrutura e segurança, enquanto módulos periféricos (Spokes) operam isolados.
-- **Como implementamos no FullTime:** O diretório ulltime-core é o **Hub** (ile:../fulltime-core) e ulltime-ERP, ulltime-apps, ulltime-pdv e ulltime-node são os **Spokes**.
+- **Como implementamos no FullTime:** O diretório fulltime-core é o **Hub** (file:../fulltime-core) e fulltime-ERP, fulltime-apps, fulltime-pdv e fulltime-node são os **Spokes**.
 
 ## 2. Arquitetura em Três Camadas (3-Tier Architecture) e Modelo OSI (OSI Model)
 - **Camada de Apresentação (Camada 7 OSI / HTTP):** HTML5, EJS em cascata, Bootstrap 5.3 (Light/Dark/Auto) e Barramento de Eventos no DOM (FTDomBus).

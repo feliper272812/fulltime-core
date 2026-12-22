@@ -83,7 +83,7 @@ Este documento consolida todos os conceitos arquiteturais, padroes de engenharia
 
 ### 13. Governanca IA Unificada e Economia de Tokens (*Unified AI Governance & Context-Aware Routing*)
 - **O que e e o que significa:** Estrategia de roteamento em camadas que decide quando responder diretamente no chat, aplicar fluxos codificados (*Skills*) ou acionar servidores externos (*MCP*) para minimizar o consumo de tokens.
-- **Como implementamos no FullTime:** Consolidado no `.clinerules` unico, nas 14 skills em `.github/skills/`, nos 4 servidores de `.vscode/mcp.json` e no catalogo `Docs/MANUAL-SKILLS-MCPS.md` (espelhado em `fulltime-ai-governance`).
+- **Como implementamos no FullTime:** Consolidado no `.clinerules` unico, nas 15 skills em `.github/skills/`, nos 4 servidores de `.vscode/mcp.json` e no catalogo `Docs/MANUAL-SKILLS-MCPS.md` (espelhado em `fulltime-ai-governance`).
 - **Documentacao relacionada:** [09 — Ambiente IDE e Ferramentas de IA](./09-AMBIENTE-IDE-VSCODE-E-IA.md) | [11 — Prompts e Regras do Projeto](./11-PROMPTS-E-REGRAS-PROJETO.md) | [Manual de Skills e MCPs](./MANUAL-SKILLS-MCPS.md)
 
 ### 14. Critico Arquitetural: DRY vs. Resiliencia (*DRY vs. Resilience Architectural Critic*)
@@ -124,3 +124,6 @@ Este documento consolida todos os conceitos arquiteturais, padroes de engenharia
 - **O que e e o que significa:** Padronizacao de scripts, codificacao e caminhos para execucao identica em ambientes desktop e moveis sem exigir conta `root` ou Administrador.
 - **Como implementamos no FullTime:** Compatibilidade nativa entre **Windows**, **Linux (Debian/MATE)** e **Android (Termux)** respeitando `$PREFIX`, terminacao de linha LF (`\n`) e UTF-8 sem BOM.
 - **Documentacao relacionada:** [08 — Ambiente Portatil Multiplataforma](./08-AMBIENTE-PORTAVEL-MULTIPLATAFORMA.md) | [Guia Node.js no Android (Termux)](./guia-nodejs-android-termux.md)
+
+### 21. Motor Data-Driven UI e Paginação Híbrida (uiSchemaEngine & dbIndices)
+- **Como implementamos:** Metadados centralizados em private/js/*-schema.js (incluindo USUARIOS_UI_SCHEMA), compilados em cache via compilarUiSchema, aliados a consultarPaginado (LIMIT ? OFFSET ?) e índices idempotentes via garantirIndices.

@@ -3,7 +3,7 @@
 
 ## 1. Orquestração de Ambiente (Environment Orchestration)
 - **O que é e o que significa:** Conjunto de automações que detectam o sistema operacional, isolam binários portáteis e controlam o ciclo de vida dos processos sem privilégios administrativos.
-- **Como implementamos no FullTime:** Scripts na raiz (C:\Projetos, D:\dev ou ~/projetos) coordenam o **Hub** (ulltime-core) e os **Spokes** (ulltime-ERP, ulltime-apps, ulltime-pdv, ulltime-node).
+- **Como implementamos no FullTime:** Scripts na raiz (C:\Projetos, D:\dev ou ~/projetos) coordenam o **Hub** (fulltime-core) e os **Spokes** (fulltime-ERP, fulltime-apps, fulltime-pdv, fulltime-node).
 
 | Script | Plataforma | Função e Parâmetros Principais |
 | :--- | :--- | :--- |
