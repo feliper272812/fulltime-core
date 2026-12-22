@@ -1,6 +1,6 @@
 /* =========================================================
    ARQUIVO: fulltime-core/scripts/atualizar-manual-ia.js
-   DESCRIÇÃO: Gerador incremental do catálogo oficial Docs/MANUAL-SKILLS-MCPS.md
+   DESCRIÇÃO: Gerador incremental do catálogo oficial Docs/20-MANUAL-SKILLS-MCPS.md
    TECNOLOGIAS: Node.js (CommonJS), FileSystem (fs/path), Markdown
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
@@ -80,7 +80,7 @@ function gerarManual() {
     `Execute ${bt}node fulltime-core/scripts/atualizar-manual-ia.js${bt} sempre que adicionar ou alterar skills e MCPs.`
   ];
   fs.writeFileSync(outFile, linhas.join('\n') + '\n', 'utf8');
-  console.log(`[OK] Docs/MANUAL-SKILLS-MCPS.md atualizado (${skills.length} skills, ${mcps.length} MCPs).`);
+  console.log(`[OK] Docs/20-MANUAL-SKILLS-MCPS.md atualizado (${skills.length} skills, ${mcps.length} MCPs).`);
 }
 
 gerarManual();

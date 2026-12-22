@@ -1,5 +1,5 @@
 <!-- =========================================================
-  ARQUIVO: fulltime-core/Docs/PROMPT-INICIO-SESSAO-IA.md
+  ARQUIVO: fulltime-core/Docs/21-PROMPT-INICIO-SESSAO-IA.md
   DESCRICAO: Prompt Universal de Abertura de Sessao IA (Skills, MCPs e Regras FullTime)
   TECNOLOGIAS: Markdown, Gemini, ChatGPT, Claude, Copilot, Cline, MCP
   TEMAS: Light, Dark, Auto
