@@ -74,11 +74,11 @@ classDiagram
 ---
 
 ### Topologia dos Satélites (Spokes) e Contrato @fulltime/core
-* **ulltime-core (Hub):** Exporta FullTimeServer, permissoesMiddleware, shared, passwordUtils, AppError, syncHandler, uiSchemaEngine, dbIndices e usuariosSchema.
-* **ulltime-node (Suíte Completa):** Agrega **todos os recursos de ERP + Apps** em um único servidor integrado.
-* **ulltime-ERP (Satélite ERP):** Contém exclusivamente os módulos de gestão empresarial (Clientes, Fornecedores, Produtos, Orçamentos, OS, Financeiro, Retaguarda).
-* **ulltime-apps (Satélite Apps):** Contém exclusivamente os utilitários e ferramentas de mídia (Apresentador, Conversor WebM/MP4, JsonReader5, Remover Fundo, Video-Chat, Editor MD, Constantino News).
-* **ulltime-pdv (Satélite Enxuto):** Frente de caixa otimizada para baixo consumo de RAM (terminais locais e Android/Termux).
+* **fulltime-core (Hub):** Exporta FullTimeServer, permissoesMiddleware, shared, passwordUtils, AppError, asyncHandler, uiSchemaEngine, dbIndices e usuariosSchema.
+* **fulltime-node (Suíte Completa):** Agrega **todos os recursos de ERP + Apps** em um único servidor integrado.
+* **fulltime-ERP (Satélite ERP):** Contém exclusivamente os módulos de gestão empresarial (Clientes, Fornecedores, Produtos, Orçamentos, OS, Financeiro, Retaguarda).
+* **fulltime-apps (Satélite Apps):** Contém exclusivamente os utilitários e ferramentas de mídia (Apresentador, Conversor WebM/MP4, JsonReader5, Remover Fundo, Video-Chat, Editor MD, Constantino News).
+* **fulltime-pdv (Satélite Enxuto):** Frente de caixa otimizada para baixo consumo de RAM (terminais locais e Android/Termux).
 
 ---
 
