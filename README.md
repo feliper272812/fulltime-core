@@ -36,6 +36,7 @@ Núcleo compartilhado Orientado a Objetos (OOP) do ecossistema **FullTime Techno
 - [Configuração de DNS](./Docs/DNS.md)
 - [Manual de Configuração de Hosts Remotos](./Docs/MANUAL-HOSTS-REMOTOS.md)
 - [Manual de Skills e MCPs](./Docs/MANUAL-SKILLS-MCPS.md)
+- [Prompt Universal de Inicio de Sessao IA (Copiar e Colar)](./Docs/PROMPT-INICIO-SESSAO-IA.md)
 
 
 ## 🛠️ Ferramentas CLI e Comandos Rápidos (Raiz e Core)
