@@ -12,6 +12,7 @@ const passwordUtils = require("./private/js/password-utils");
 const { AppError, asyncHandler } = require("./private/js/error-handler");
 const uiSchemaEngine = require("./private/js/ui-schema-engine");
 const dbIndices = require("./private/js/db-indices");
+const usuariosSchema = require("./private/js/usuarios-schema");
 
 module.exports = {
   FullTimeServer,
@@ -21,5 +22,6 @@ module.exports = {
   AppError,
   asyncHandler,
   uiSchemaEngine,
-  dbIndices
+  dbIndices,
+  usuariosSchema
 };
