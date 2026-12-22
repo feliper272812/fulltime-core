@@ -1,4 +1,4 @@
-﻿# 03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda
+# 03 — Segurança, Controle de Acesso (RBAC) e Menu Retaguarda
 
 **Projeto:** FullTime Core (`fulltime-core`)  
 **Autor:** Felipe Rodrigues — FullTime Technology (2026)
@@ -107,7 +107,8 @@ flowchart LR
 
 * **Senhas:** Armazenadas exclusivamente como *hash* criptográfico (`senha_hash` via `scrypt` em `password-utils.js`), com migração automática e remoção da coluna legada `senha` na inicialização do banco.
 * **Sessão Persistente:** Gerenciada pelo `express-mysql-session` (`tabela express_sessions`) com cookies `HttpOnly`, `SameSite=lax` e segredo gerado automaticamente em `data/session-secret`.
-* **Sanitização de Logs:** Cabeçalhos `authorization`, `cookie` e o campo `req.body.senha` são automaticamente mascarados como `[OCULTO]` pelo Pino Logger.
+* **Schema Centralizado (usuarios-schema.js):** Os metadados do cadastro de usuários (USUARIOS_UI_SCHEMA), os perfis oficiais (PERFIS_USUARIO), os rótulos de departamentos (LABELS_DEPARTAMENTOS) e o DDL idempotente de usuarios e usuario_permissoes são centralizados no Hub (@fulltime/core), alimentando as rotas CRUD, exportação CSV, Relatórios (REL) e Agent Experience (/api/ax/schema).
+* **Proteção contra Auto-Bloqueio:** O backend impede que o administrador logado remova seu próprio perfil dmin ou exclua a si mesmo da sessão ativa.* **Sanitização de Logs:** Cabeçalhos `authorization`, `cookie` e o campo `req.body.senha` são automaticamente mascarados como `[OCULTO]` pelo Pino Logger.
 
 ---
 

@@ -9,7 +9,7 @@
 ## 1. Heuristica de Percepcao de Contexto & Economia de Tokens (MCP vs. Skills vs. Chat)
 Antes de invocar ferramentas, avalie o custo de contexto e selecione a camada mais leve:
 - **Camada 1 — Resposta Direta / Chat (0 ferramentas):** Duvidas conceituais, planejamento ou edicoes em trecho ja presente no contexto ativo.
-- **Camada 2 — Agent Skills (`.github/skills/*/SKILL.md`):** Padroes estruturais determinísticos e fluxos repetiveis (`criar-modulo-crud`, `padrao-cabecalho-ejs`, `auditar-permissoes-fulltime`, `padrao-documentacao-e-comentarios`, `smart-search-fulltime`, `escopo-pdv`, `backup-seguro-fulltime`, `distribuir-usb-fulltime`, `release-multi-repo-fulltime`, `sincronizar-git-fulltime`, `sincronizar-nucleo-fulltime`, `fulltime-core-oop`, `gerenciar-pendencias-fulltime`, `manter-readme-fulltime`).
+- **Camada 2 — Agent Skills (`.github/skills/*/SKILL.md`):** Padroes estruturais determinísticos e fluxos repetiveis (`criar-modulo-crud`, `padrao-cabecalho-ejs`, `auditar-permissoes-fulltime`, `padrao-documentacao-e-comentarios`, `smart-search-fulltime`, `escopo-pdv`, `backup-seguro-fulltime`, `distribuir-usb-fulltime`, `release-multi-repo-fulltime`, `sincronizar-git-fulltime`, `sincronizar-nucleo-fulltime`, `fulltime-core-oop`, `gerenciar-pendencias-fulltime`, `manter-readme-fulltime`, `sincronizar-docs-fulltime`).
 - **Camada 3 — Ferramentas MCP (`.vscode/mcp.json`):** Acionar somente quando houver necessidade real de leitura/escrita multi-projeto (`filesystem`), historico/diff (`git`), persistencia de decisoes (`memory`) ou consulta externa (`fetch`). Prefira leituras pontuais a varreduras amplas para economizar tokens.
 
 ## 2. Critico Arquitetural (DRY no @fulltime/core vs. Redundancia de Resiliencia)

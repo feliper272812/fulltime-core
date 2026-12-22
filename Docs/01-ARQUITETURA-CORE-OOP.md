@@ -1,4 +1,4 @@
-﻿# 01 — Arquitetura Core OOP e Modelo Cliente-Servidor Moderno
+# 01 — Arquitetura Core OOP e Modelo Cliente-Servidor Moderno
 
 **Projeto:** FullTime Core (`fulltime-core`)  
 **Autor:** Felipe Rodrigues — FullTime Technology (2026)
@@ -70,6 +70,15 @@ classDiagram
 3. **`_configurarSessaoELocals()`:** Conecta o `MySQLStore`, injeta `usuarioLogado`, `empresa` e `temasSistema` em `res.locals` e ativa o middleware `carregarPermissoes`.
 4. **`_registrarRotasComuns()`:** Monta automaticamente `/`, `/creditos`, `/usuarios`, `/empresa`, `/retaguarda`, `/api/ax` e `/api/search`.
 5. **`this.registerRoutes(this.app)`:** *Hook* sobrescrito por cada aplicação filha para montar exclusivamente suas rotas de domínio.
+
+---
+
+### Topologia dos Satélites (Spokes) e Contrato @fulltime/core
+* **ulltime-core (Hub):** Exporta FullTimeServer, permissoesMiddleware, shared, passwordUtils, AppError, syncHandler, uiSchemaEngine, dbIndices e usuariosSchema.
+* **ulltime-node (Suíte Completa):** Agrega **todos os recursos de ERP + Apps** em um único servidor integrado.
+* **ulltime-ERP (Satélite ERP):** Contém exclusivamente os módulos de gestão empresarial (Clientes, Fornecedores, Produtos, Orçamentos, OS, Financeiro, Retaguarda).
+* **ulltime-apps (Satélite Apps):** Contém exclusivamente os utilitários e ferramentas de mídia (Apresentador, Conversor WebM/MP4, JsonReader5, Remover Fundo, Video-Chat, Editor MD, Constantino News).
+* **ulltime-pdv (Satélite Enxuto):** Frente de caixa otimizada para baixo consumo de RAM (terminais locais e Android/Termux).
 
 ---
 
