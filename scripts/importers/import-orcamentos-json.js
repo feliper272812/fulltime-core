@@ -1,6 +1,6 @@
 /* =========================================================
    ARQUIVO: fulltime-core/scripts/importers/import-orcamentos-json.js
-   DESCRIÇÃO: Importador centralizado de orçamentos e itens via JSON.
+   DESCRIÃƒâ€¡ÃƒÆ’O: Importador centralizado de orÃƒÂ§amentos e itens via JSON.
    TECNOLOGIAS: Node.js (CommonJS), MySQL2/Promise, @fulltime/core
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
@@ -9,9 +9,9 @@ const path = require('path');
 const { resolverContexto } = require('./_base-importer');
 
 async function importarOrcamentos() {
-  const { satRoot, shared, caminhoJson } = resolverContexto();
-  const { normalizarOrcamento, dataHoraParaMySQL } = require(path.join(satRoot, 'private', 'js', 'orcamentos-utils'));
-  const { CREATE_TABLE_ORCAMENTOS_SQL, CREATE_TABLE_ORCAMENTO_ITENS_SQL } = require(path.join(satRoot, 'private', 'js', 'orcamentos-schema'));
+  const { satRoot, shared, caminhoJson, resolverModulo, dataHoraParaMySQL } = resolverContexto();
+  const { normalizarOrcamento } = resolverModulo('orcamentos-utils');
+  const { CREATE_TABLE_ORCAMENTOS_SQL, CREATE_TABLE_ORCAMENTO_ITENS_SQL } = resolverModulo('orcamentos-schema');
 
   const dados = JSON.parse(fs.readFileSync(caminhoJson('cadOrcamentos.json'), 'utf8'));
   const orcamentos = dados.map(normalizarOrcamento);
@@ -22,7 +22,7 @@ async function importarOrcamentos() {
     await conn.query(CREATE_TABLE_ORCAMENTO_ITENS_SQL);
     const [[{ total }]] = await conn.query('SELECT COUNT(*) AS total FROM orcamentos');
     if (Number(total) > 0) {
-      console.log(`[PULAR] orcamentos já possui ${total} registro(s).`);
+      console.log(`[PULAR] orcamentos jÃƒÂ¡ possui ${total} registro(s).`);
       return;
     }
     await conn.beginTransaction();
@@ -40,7 +40,7 @@ async function importarOrcamentos() {
       }
     }
     await conn.commit();
-    console.log(`[OK] orcamentos: ${orcamentos.length} orçamento(s) importado(s).`);
+    console.log(`[OK] orcamentos: ${orcamentos.length} orÃƒÂ§amento(s) importado(s).`);
   } catch (err) {
     await conn.rollback();
     throw err;

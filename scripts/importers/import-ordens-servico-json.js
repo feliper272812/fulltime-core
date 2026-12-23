@@ -1,6 +1,6 @@
 /* =========================================================
    ARQUIVO: fulltime-core/scripts/importers/import-ordens-servico-json.js
-   DESCRIÇÃO: Importador centralizado de ordens de serviço via JSON.
+   DESCRIÃƒâ€¡ÃƒÆ’O: Importador centralizado de ordens de serviÃƒÂ§o via JSON.
    TECNOLOGIAS: Node.js (CommonJS), MySQL2/Promise, @fulltime/core
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
@@ -9,15 +9,15 @@ const path = require('path');
 const { resolverContexto } = require('./_base-importer');
 
 async function importarOrdensServico() {
-  const { satRoot, shared, caminhoJson } = resolverContexto();
-  const { normalizarOrdemServico, dataHoraParaMySQL } = require(path.join(satRoot, 'private', 'js', 'ordens-servico-utils'));
-  const { CREATE_TABLE_ORDENS_SERVICO_SQL } = require(path.join(satRoot, 'private', 'js', 'ordens-servico-schema'));
+  const { satRoot, shared, caminhoJson, resolverModulo, dataHoraParaMySQL } = resolverContexto();
+  const { normalizarOrdemServico } = resolverModulo('ordens-servico-utils');
+  const { CREATE_TABLE_ORDENS_SERVICO_SQL } = resolverModulo('ordens-servico-schema');
 
   const caminho = caminhoJson('ordensServico.json');
   const dados = fs.existsSync(caminho) ? JSON.parse(fs.readFileSync(caminho, 'utf8')) : [];
   const lista = Array.isArray(dados) ? dados : (dados.ordensServico || dados.ordens || []);
   if (!lista.length) {
-    console.log('[PULAR] ordensServico.json não encontrado ou vazio.');
+    console.log('[PULAR] ordensServico.json nÃƒÂ£o encontrado ou vazio.');
     return;
   }
   const ordens = lista.map(normalizarOrdemServico);
@@ -27,7 +27,7 @@ async function importarOrdensServico() {
     await conn.query(CREATE_TABLE_ORDENS_SERVICO_SQL);
     const [[{ total }]] = await conn.query('SELECT COUNT(*) AS total FROM ordens_servico');
     if (Number(total) > 0) {
-      console.log(`[PULAR] ordens_servico já possui ${total} registro(s).`);
+      console.log(`[PULAR] ordens_servico jÃƒÂ¡ possui ${total} registro(s).`);
       return;
     }
     await conn.beginTransaction();

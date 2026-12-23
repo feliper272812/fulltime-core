@@ -3,9 +3,9 @@ const path = require('path');
 const { resolverContexto } = require('./_base-importer');
 
 async function importarProdutos() {
-  const { satRoot, shared, caminhoJson } = resolverContexto();
-  const { normalizarProduto, dataHoraParaMySQL } = require(path.join(satRoot, 'private', 'js', 'produtos-utils'));
-  const { CREATE_TABLE_PRODUTOS_SQL } = require(path.join(satRoot, 'private', 'js', 'produtos-schema'));
+  const { satRoot, shared, caminhoJson, resolverModulo, dataHoraParaMySQL } = resolverContexto();
+  const { normalizarProduto } = resolverModulo('produtos-utils');
+  const { CREATE_TABLE_PRODUTOS_SQL } = resolverModulo('produtos-schema');
 
   const dados = JSON.parse(fs.readFileSync(caminhoJson('cadProdutos.json'), 'utf8'));
   const produtos = dados.map(normalizarProduto);
@@ -15,7 +15,7 @@ async function importarProdutos() {
     await conn.query(CREATE_TABLE_PRODUTOS_SQL);
     const [[{ total }]] = await conn.query('SELECT COUNT(*) AS total FROM produtos');
     if (Number(total) > 0) {
-      console.log(`[PULAR] produtos já possui ${total} registro(s).`);
+      console.log(`[PULAR] produtos jÃƒÂ¡ possui ${total} registro(s).`);
       return;
     }
     await conn.beginTransaction();

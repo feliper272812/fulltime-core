@@ -3,9 +3,9 @@ const path = require('path');
 const { resolverContexto } = require('./_base-importer');
 
 async function importarFornecedores() {
-  const { satRoot, shared, caminhoJson } = resolverContexto();
-  const { normalizarFornecedor, gerarCNPJFicticio, normalizarCNPJ, validarCNPJ, dataHoraParaMySQL } = require(path.join(satRoot, 'private', 'js', 'fornecedores-utils'));
-  const { CREATE_TABLE_FORNECEDORES_SQL } = require(path.join(satRoot, 'private', 'js', 'fornecedores-schema'));
+  const { satRoot, shared, caminhoJson, resolverModulo, dataHoraParaMySQL } = resolverContexto();
+  const { normalizarFornecedor, gerarCNPJFicticio, normalizarCNPJ, validarCNPJ } = resolverModulo('fornecedores-utils');
+  const { CREATE_TABLE_FORNECEDORES_SQL } = resolverModulo('fornecedores-schema');
 
   const dados = JSON.parse(fs.readFileSync(caminhoJson('cadFornecedores.json'), 'utf8'));
   const ocupados = new Set(dados.map(i => normalizarCNPJ(i && i.cnpj)).filter(validarCNPJ));
@@ -23,7 +23,7 @@ async function importarFornecedores() {
     await conn.query(CREATE_TABLE_FORNECEDORES_SQL);
     const [[{ total }]] = await conn.query('SELECT COUNT(*) AS total FROM fornecedores');
     if (Number(total) > 0) {
-      console.log(`[PULAR] fornecedores já possui ${total} registro(s).`);
+      console.log(`[PULAR] fornecedores jÃƒÂ¡ possui ${total} registro(s).`);
       return;
     }
     await conn.beginTransaction();

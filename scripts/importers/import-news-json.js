@@ -1,6 +1,6 @@
 /* =========================================================
    ARQUIVO: fulltime-core/scripts/importers/import-news-json.js
-   DESCRIÇÃO: Importador centralizado de edições e matérias via JSON.
+   DESCRIÃ‡ÃƒO: Importador centralizado de ediÃ§Ãµes e matÃ©rias via JSON.
    TECNOLOGIAS: Node.js (CommonJS), MySQL2/Promise, @fulltime/core
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
@@ -9,13 +9,13 @@ const path = require('path');
 const { resolverContexto } = require('./_base-importer');
 
 async function importarNews() {
-  const { rootDir, satRoot, shared } = resolverContexto();
-  const { normalizarEdicao, normalizarMateria, selecionarEdicoesMaisRecentes } = require(path.join(satRoot, 'private', 'js', 'news-utils'));
-  const { CREATE_TABLE_EDICOES_SQL, CREATE_TABLE_MATERIAS_SQL } = require(path.join(satRoot, 'private', 'js', 'news-schema'));
+  const { rootDir, satRoot, shared, resolverModulo } = resolverContexto();
+  const { normalizarEdicao, normalizarMateria, selecionarEdicoesMaisRecentes } = resolverModulo('news-utils');
+  const { CREATE_TABLE_EDICOES_SQL, CREATE_TABLE_MATERIAS_SQL } = resolverModulo('news-schema');
 
   let dirNews = path.join(satRoot, 'data', 'news');
   if (!fs.existsSync(dirNews)) dirNews = path.join(rootDir, 'fulltime-ERP', 'data', 'news');
-  if (!fs.existsSync(dirNews)) { console.log('[PULAR] Pasta data/news não encontrada.'); return; }
+  if (!fs.existsSync(dirNews)) { console.log('[PULAR] Pasta data/news nÃ£o encontrada.'); return; }
 
   const arquivos = fs.readdirSync(dirNews).filter(n => /^(edicao|materia)-.+\.json$/i.test(n)).sort();
   const edicoes = [];
@@ -30,7 +30,7 @@ async function importarNews() {
     await conn.query(CREATE_TABLE_EDICOES_SQL);
     await conn.query(CREATE_TABLE_MATERIAS_SQL);
     const [[{ total }]] = await conn.query('SELECT COUNT(*) AS total FROM edicoes');
-    if (Number(total) > 0) { console.log(`[PULAR] edicoes já possui ${total} registro(s).`); return; }
+    if (Number(total) > 0) { console.log(`[PULAR] edicoes jÃ¡ possui ${total} registro(s).`); return; }
 
     await conn.beginTransaction();
     for (const raw of recentes) {
@@ -48,7 +48,7 @@ async function importarNews() {
       }
     }
     await conn.commit();
-    console.log(`[OK] news: ${recentes.length} edição(ões) importada(s).`);
+    console.log(`[OK] news: ${recentes.length} ediÃ§Ã£o(Ãµes) importada(s).`);
   } catch (err) {
     await conn.rollback();
     throw err;
