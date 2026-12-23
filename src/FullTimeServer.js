@@ -40,7 +40,7 @@ class FullTimeServer {
     this.port = Number(options.port || portExterno || process.env.PORT || 3001);
     this.host = options.host || process.env.HOST || '127.0.0.1';
     if (!Number.isInteger(this.port) || this.port < 1 || this.port > 65535) {
-      throw new Error(`PORT inválida: ${this.port}`);
+      throw new Error(`PORT invÃ¡lida: ${this.port}`);
     }
 
     const sharedMod = this._requireModulo("private/js/shared");
@@ -191,6 +191,16 @@ class FullTimeServer {
     this.app.use('/imagens', this.express.static(path.join(this.rootDir, 'public', 'images')));
     if (this.rootDir !== this.coreDir) { this.app.use(this.express.static(path.join(this.coreDir, 'public'))); this.app.use('/imagens', this.express.static(path.join(this.coreDir, 'public', 'images'))); this.app.use('/images', this.express.static(path.join(this.rootDir, 'public', 'images'))); this.app.use('/images', this.express.static(path.join(this.coreDir, 'public', 'images'))); }
     this.app.use('/core', this.express.static(path.join(this.coreDir, 'public')));
+    this.app.get('/favicon.ico', (_req, res) => {
+      const candidatos = [
+        path.join(this.rootDir, 'public', 'favicon.ico'),
+        path.join(this.rootDir, 'public', 'images', 'icons', 'fulltime_icon.ico'),
+        path.join(this.coreDir, 'public', 'images', 'icons', 'fulltime_icon.ico')
+      ];
+      const encontrado = candidatos.find(arq => fs.existsSync(arq));
+      if (encontrado) return res.sendFile(encontrado);
+      return res.status(204).end();
+    });
   }
   async _migrarSenhasUsuarios(conn) {
     const { hashPassword, isPasswordHash } = this.passwordUtils;
@@ -207,7 +217,7 @@ class FullTimeServer {
       for (const usuario of usuarios) {
         if (isPasswordHash(usuario.senha_hash)) continue;
         if (usuario.senha === null || usuario.senha === undefined) {
-          throw new Error(`Não foi possível migrar a senha do usuário ${usuario.id}.`);
+          throw new Error(`NÃ£o foi possÃ­vel migrar a senha do usuÃ¡rio ${usuario.id}.`);
         }
         const senhaHash = await hashPassword(String(usuario.senha));
         await conn.execute('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [senhaHash, usuario.id]);
@@ -217,7 +227,7 @@ class FullTimeServer {
     const [usuariosMigrados] = await conn.query('SELECT id, senha_hash FROM usuarios');
     const senhaInvalida = usuariosMigrados.find(u => !isPasswordHash(u.senha_hash));
     if (senhaInvalida) {
-      throw new Error(`A senha do usuário ${senhaInvalida.id} não foi migrada corretamente.`);
+      throw new Error(`A senha do usuÃ¡rio ${senhaInvalida.id} nÃ£o foi migrada corretamente.`);
     }
 
     if (possuiSenhaLegada) {
@@ -425,7 +435,7 @@ class FullTimeServer {
 
   _registrarTratadoresGlobais() {
     process.on('uncaughtException', (err) => {
-      console.error('[FATAL] Exceção não tratada na instância:', err);
+      console.error('[FATAL] ExceÃ§Ã£o nÃ£o tratada na instÃ¢ncia:', err);
       process.exit(1);
     });
 
