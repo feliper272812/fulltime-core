@@ -1,15 +1,14 @@
 /* =========================================================
    ARQUIVO: fulltime-core/scripts/importers/import-ordens-servico-json.js
-   DESCRIÃƒâ€¡ÃƒÆ’O: Importador centralizado de ordens de serviÃƒÂ§o via JSON.
+   DESCRIÇÃO: Importador centralizado de ordens de serviço via JSON.
    TECNOLOGIAS: Node.js (CommonJS), MySQL2/Promise, @fulltime/core
    AUTOR: Felipe Rodrigues - FullTime Technology (2026)
    ========================================================= */
 const fs = require('fs');
-const path = require('path');
 const { resolverContexto } = require('./_base-importer');
 
 async function importarOrdensServico() {
-  const { satRoot, shared, caminhoJson, resolverModulo, dataHoraParaMySQL } = resolverContexto();
+  const { shared, caminhoJson, resolverModulo, dataHoraParaMySQL } = resolverContexto();
   const { normalizarOrdemServico } = resolverModulo('ordens-servico-utils');
   const { CREATE_TABLE_ORDENS_SERVICO_SQL } = resolverModulo('ordens-servico-schema');
 
@@ -17,7 +16,7 @@ async function importarOrdensServico() {
   const dados = fs.existsSync(caminho) ? JSON.parse(fs.readFileSync(caminho, 'utf8')) : [];
   const lista = Array.isArray(dados) ? dados : (dados.ordensServico || dados.ordens || []);
   if (!lista.length) {
-    console.log('[PULAR] ordensServico.json nÃƒÂ£o encontrado ou vazio.');
+    console.log('[PULAR] ordensServico.json não encontrado ou vazio.');
     return;
   }
   const ordens = lista.map(normalizarOrdemServico);
@@ -27,26 +26,26 @@ async function importarOrdensServico() {
     await conn.query(CREATE_TABLE_ORDENS_SERVICO_SQL);
     const [[{ total }]] = await conn.query('SELECT COUNT(*) AS total FROM ordens_servico');
     if (Number(total) > 0) {
-      console.log(`[PULAR] ordens_servico jÃƒÂ¡ possui ${total} registro(s).`);
+      console.log(`[PULAR] ordens_servico já possui ${total} registro(s).`);
       return;
     }
     await conn.beginTransaction();
     for (const os of ordens) {
-      const cols = [
-        'data_abertura', 'status', 'prioridade', 'cliente_nome', 'cliente_telefone',
-        'equipamento', 'marca', 'modelo', 'numero_serie', 'acessorios',
-        'relato_problema', 'servico_executado', 'mao_de_obra', 'pecas',
-        'desconto', 'valor_total', 'observacoes', 'data_cadastro', 'data_alteracao'
-      ];
-      const vals = [
-        os.dataAbertura, os.status, os.prioridade, os.cliente, os.telefone || null,
-        os.equipamento || null, os.marca || null, os.modelo || null, os.numeroSerie || null,
-        os.acessorios || null, os.relatoProblema, os.servicoExecutado || null, os.maoDeObra,
-        os.pecas, os.desconto, os.valorTotal, os.observacoes || null,
-        dataHoraParaMySQL(os.dataCadastro), dataHoraParaMySQL(os.dataAlteracao)
-      ];
-      if (os.id !== null) { cols.unshift('id'); vals.unshift(os.id); }
-      await conn.execute(`INSERT INTO ordens_servico (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, vals);
+      await conn.execute(
+        `INSERT INTO ordens_servico (
+          id, data_abertura, status, prioridade, cliente_nome, cliente_telefone,
+          equipamento, marca, modelo, numero_serie, acessorios,
+          relato_problema, servico_executado, mao_de_obra, pecas,
+          desconto, valor_total, observacoes, data_cadastro, data_alteracao
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          os.id ?? null, os.dataAbertura, os.status, os.prioridade, os.cliente, os.telefone || null,
+          os.equipamento || null, os.marca || null, os.modelo || null, os.numeroSerie || null,
+          os.acessorios || null, os.relatoProblema, os.servicoExecutado || null, os.maoDeObra,
+          os.pecas, os.desconto, os.valorTotal, os.observacoes || null,
+          dataHoraParaMySQL(os.dataCadastro), dataHoraParaMySQL(os.dataAlteracao)
+        ]
+      );
     }
     await conn.commit();
     console.log(`[OK] ordens_servico: ${ordens.length} OS importada(s).`);
