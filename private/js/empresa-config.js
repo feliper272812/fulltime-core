@@ -8,6 +8,7 @@
    ========================================================= */
 
 const fs = require('fs');
+const fsp = fs.promises;
 const path = require('path');
 const { EMPRESA_FULLTIME_PADRAO, garantirTabelaEmpresas } = require('./empresa-schema');
 
@@ -75,7 +76,7 @@ function obterFallbackEnv() {
   };
 }
 
-function sincronizarEnvEmpresa(empresa, envFilePath = DEFAULT_ENV_PATH) {
+async function sincronizarEnvEmpresa(empresa, envFilePath = DEFAULT_ENV_PATH) {
   const dados = normalizarLinhaEmpresa(empresa);
   const mapaChaves = {
     EMPRESA_RAZAO_SOCIAL: dados.razaoSocial,
@@ -92,8 +93,10 @@ function sincronizarEnvEmpresa(empresa, envFilePath = DEFAULT_ENV_PATH) {
   Object.assign(process.env, mapaChaves);
 
   let conteudoAtual = '';
-  if (fs.existsSync(envFilePath)) {
-    conteudoAtual = fs.readFileSync(envFilePath, 'utf8');
+  try {
+    conteudoAtual = await fsp.readFile(envFilePath, 'utf8');
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
   }
 
   const linhas = conteudoAtual ? conteudoAtual.split(/\r?\n/) : [];
@@ -124,7 +127,9 @@ function sincronizarEnvEmpresa(empresa, envFilePath = DEFAULT_ENV_PATH) {
     textoFinal += '\r\n';
   }
 
-  fs.writeFileSync(envFilePath, textoFinal, 'utf8');
+  const tmpPath = `${envFilePath}.${process.pid}.tmp`;
+  await fsp.writeFile(tmpPath, textoFinal, 'utf8');
+  await fsp.rename(tmpPath, envFilePath);
   return dados;
 }
 
@@ -176,7 +181,7 @@ async function ativarEmpresaPorId(conexao, id, envFilePath = DEFAULT_ENV_PATH) {
   limparCacheEmpresa();
 
   const empresaAtiva = normalizarLinhaEmpresa({ ...rows[0], ativa: 1 });
-  sincronizarEnvEmpresa(empresaAtiva, envFilePath);
+  await sincronizarEnvEmpresa(empresaAtiva, envFilePath);
   return empresaAtiva;
 }
 

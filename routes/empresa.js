@@ -9,6 +9,7 @@
 
 const express = require('express');
 const fs = require('fs');
+const fsp = fs.promises;
 const path = require('path');
 const router = express.Router();
 
@@ -38,10 +39,10 @@ const { DEPARTAMENTOS_SISTEMA, exigirPermissao } = require('../middlewares/permi
 
 const PASTA_LOGOTIPOS = path.resolve(__dirname, '..', 'public', 'images', 'Logotipos');
 
-function listarLogotiposHost() {
+async function listarLogotiposHost() {
   try {
-    if (!fs.existsSync(PASTA_LOGOTIPOS)) return [];
-    return fs.readdirSync(PASTA_LOGOTIPOS)
+    const arquivos = await fsp.readdir(PASTA_LOGOTIPOS);
+    return arquivos
       .filter((nome) => /\.(png|jpe?g|webp|gif|svg)$/i.test(nome))
       .sort((a, b) => a.localeCompare(b, 'pt-BR'))
       .map((nome) => ({ nome, url: `/images/Logotipos/${nome}` }));
@@ -97,7 +98,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
       empresaAtiva,
       empresaEdicao,
       estados: ESTADOS,
-      logotiposDisponiveis: listarLogotiposHost(),
+      logotiposDisponiveis: await listarLogotiposHost(),
       modoNovo,
       sucesso: req.query.sucesso || '',
       erro: req.query.erro || ''
@@ -109,7 +110,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
       empresaAtiva: res.locals.empresa,
       empresaEdicao: res.locals.empresa,
       estados: ESTADOS,
-      logotiposDisponiveis: listarLogotiposHost(),
+      logotiposDisponiveis: await listarLogotiposHost(),
       modoNovo: false,
       modoEditar: req.query.editar === '1',
       sucesso: '',
@@ -122,7 +123,7 @@ router.get('/', exigirPermissao('empresa', 'visualizar'), async (req, res) => {
   }
 });
 
-router.post('/upload-logotipo', exigirPermissao('empresa', 'editar'), (req, res) => {
+router.post('/upload-logotipo', exigirPermissao('empresa', 'editar'), async (req, res) => {
   try {
     const { dataUrl, nomeArquivo } = req.body || {};
     const match = String(dataUrl || '').match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i);
@@ -134,10 +135,10 @@ router.post('/upload-logotipo', exigirPermissao('empresa', 'editar'), (req, res)
     if (buffer.length > 5 * 1024 * 1024) {
       return res.status(400).json({ sucesso: false, mensagem: 'Imagem excede o limite de 5 MB.' });
     }
-    if (!fs.existsSync(PASTA_LOGOTIPOS)) fs.mkdirSync(PASTA_LOGOTIPOS, { recursive: true });
+    await fsp.mkdir(PASTA_LOGOTIPOS, { recursive: true });
     const baseLimpa = String(nomeArquivo || 'logo-empresa').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 40) || 'logo-empresa';
     const nomeFinal = `${baseLimpa}-${Date.now()}.${ext}`;
-    fs.writeFileSync(path.join(PASTA_LOGOTIPOS, nomeFinal), buffer);
+    await fsp.writeFile(path.join(PASTA_LOGOTIPOS, nomeFinal), buffer);
     return res.json({ sucesso: true, url: `/images/Logotipos/${nomeFinal}`, nome: nomeFinal });
   } catch (err) {
     return res.status(500).json({ sucesso: false, mensagem: err.message || 'Erro ao salvar imagem no servidor.' });
