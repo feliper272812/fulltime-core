@@ -7,6 +7,14 @@
    ========================================================= */
 const { execFileSync } = require('child_process');
 
+function validarIdentificadorTabela(tabela) {
+  const nome = String(tabela || '').trim();
+  if (!/^[a-zA-Z0-9_]+$/.test(nome)) {
+    throw new Error(`Identificador de tabela inválido: "${tabela}"`);
+  }
+  return nome;
+}
+
 async function resetarTabelasOperacionais(shared, tabelasOperacionais, opcoes = {}) {
   if (!opcoes.confirmar) {
     throw new Error('Operação bloqueada: passe --confirmar-limpeza para zerar as tabelas operacionais.');
@@ -15,13 +23,14 @@ async function resetarTabelasOperacionais(shared, tabelasOperacionais, opcoes = 
   try {
     await conn.query('SET FOREIGN_KEY_CHECKS = 0');
     for (const tabela of tabelasOperacionais) {
-      const [existe] = await conn.query('SHOW TABLES LIKE ?', [tabela]);
+      const nomeSeguro = validarIdentificadorTabela(tabela);
+      const [existe] = await conn.query('SHOW TABLES LIKE ?', [nomeSeguro]);
       if (!existe.length) {
-        console.log(`  [PULAR] Tabela "${tabela}" não existe.`);
+        console.log(`  [PULAR] Tabela "${nomeSeguro}" não existe.`);
         continue;
       }
-      await conn.query(`TRUNCATE TABLE \`${tabela}\``);
-      console.log(`  [LIMPA] Tabela "${tabela}" zerada (AUTO_INCREMENT reiniciado).`);
+      await conn.query('TRUNCATE TABLE ' + conn.escapeId(nomeSeguro));
+      console.log(`  [LIMPA] Tabela "${nomeSeguro}" zerada (AUTO_INCREMENT reiniciado).`);
     }
     await conn.query('SET FOREIGN_KEY_CHECKS = 1');
   } finally {
@@ -36,17 +45,18 @@ async function validarEPopularVazias(shared, manifestoSeeds, opcoes = {}) {
 
   try {
     for (const item of manifestoSeeds) {
-      const [existe] = await conn.query('SHOW TABLES LIKE ?', [item.tabela]);
+      const nomeSeguro = validarIdentificadorTabela(item.tabela);
+      const [existe] = await conn.query('SHOW TABLES LIKE ?', [nomeSeguro]);
       if (!existe.length) {
-        console.log(`  [AVISO] Tabela "${item.tabela}" ainda não criada no MySQL.`);
+        console.log(`  [AVISO] Tabela "${nomeSeguro}" ainda não criada no MySQL.`);
         continue;
       }
-      const [rows] = await conn.query(`SELECT COUNT(*) AS total FROM \`${item.tabela}\``);
+      const [rows] = await conn.query('SELECT COUNT(*) AS total FROM ' + conn.escapeId(nomeSeguro));
       const total = Number(rows[0].total || 0);
       if (total > 0) {
-        console.log(`  [OK]    ${item.tabela.padEnd(20)} -> ${total} registro(s) (preservada)`);
+        console.log(`  [OK]    ${nomeSeguro.padEnd(20)} -> ${total} registro(s) (preservada)`);
       } else {
-        console.log(`  [VAZIA] ${item.tabela.padEnd(20)} -> 0 registro(s) (agendada para seed)`);
+        console.log(`  [VAZIA] ${nomeSeguro.padEnd(20)} -> 0 registro(s) (agendada para seed)`);
         pendentes.push(item);
       }
     }
